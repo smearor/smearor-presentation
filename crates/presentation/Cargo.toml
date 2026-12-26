@@ -1,0 +1,25 @@
+[package]
+name = "smearor-presentation"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "GTK4 control object driving a window's presentation: desired display mode, layer-shell level and exclusive zone behind io.smearor.Presentation1"
+readme = "../../README.md"
+
+[features]
+default = []
+
+[dependencies]
+glib.workspace = true
+gtk4.workspace = true
+gtk4-layer-shell.workspace = true
+smearor-commons-layer = { workspace = true, features = ["gtk4-layer-shell"] }
+smearor-presentation-model.workspace = true
+tracing.workspace = true
+
+[lints]
+workspace = true

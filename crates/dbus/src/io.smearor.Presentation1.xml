@@ -1,0 +1,55 @@
+<node>
+  <interface name="io.smearor.Presentation1">
+    <annotation name="org.gtk.GDBus.DocString"
+      value="Surface presentation control for a window bound to a SmearorPresentation control. The writable properties carry the desired picks - they apply immediately where the surface kind allows it (Mode windowed/fullscreen on toplevels, Layer and ExclusiveZone on layer surfaces) and otherwise persist for the next launch; the surface kind itself never switches at runtime. IsLayer and Namespace describe the live surface. All changes emit PropertiesChanged after a 200ms settle window."/>
+    <method name="SetMode">
+      <arg name="value" type="s" direction="in"/>
+    </method>
+    <method name="GetMode">
+      <arg name="value" type="s" direction="out"/>
+    </method>
+    <method name="SetLayer">
+      <arg name="value" type="s" direction="in"/>
+    </method>
+    <method name="GetLayer">
+      <arg name="value" type="s" direction="out"/>
+    </method>
+    <method name="SetExclusiveZone">
+      <arg name="value" type="i" direction="in"/>
+    </method>
+    <method name="GetExclusiveZone">
+      <arg name="value" type="i" direction="out"/>
+    </method>
+    <method name="GetIsLayer">
+      <arg name="value" type="b" direction="out"/>
+    </method>
+    <method name="GetNamespace">
+      <arg name="value" type="s" direction="out"/>
+    </method>
+    <property name="Mode" type="s" access="readwrite">
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
+      <annotation name="org.gtk.GDBus.DocString"
+        value="The desired surface mode: 'windowed', 'fullscreen' or 'layer'. Setting 'layer' on a toplevel (or a toplevel mode on a layer surface) stores the pick for the next launch only - the surface kind cannot switch at runtime."/>
+    </property>
+    <property name="Layer" type="s" access="readwrite">
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
+      <annotation name="org.gtk.GDBus.DocString"
+        value="The desired layer-shell level: 'background', 'bottom', 'top' or 'overlay'. Applies immediately on layer surfaces."/>
+    </property>
+    <property name="ExclusiveZone" type="i" access="readwrite">
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
+      <annotation name="org.gtk.GDBus.DocString"
+        value="Pixels the surface reserves along its edges: 0 yields to other surfaces' zones, -1 keeps the full output (dont-care), -2 asks the compositor for an automatic zone, positive values reserve that many pixels. Applies immediately on layer surfaces."/>
+    </property>
+    <property name="IsLayer" type="b" access="read">
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
+      <annotation name="org.gtk.GDBus.DocString"
+        value="Whether the live surface is a layer-shell surface - the desired Mode may still ask for 'layer' while the surface runs windowed (the pick applies at the next launch)."/>
+    </property>
+    <property name="Namespace" type="s" access="read">
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
+      <annotation name="org.gtk.GDBus.DocString"
+        value="The layer-shell namespace the surface was created with; empty on toplevel surfaces."/>
+    </property>
+  </interface>
+</node>
