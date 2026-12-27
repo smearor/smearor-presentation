@@ -5,6 +5,7 @@ use glib::Variant;
 use glib::prelude::*;
 use smearor_commons_contract::DBusPropertyName;
 use smearor_commons_contract::PspecName;
+use smearor_commons_daemon::glib_forward::Contract;
 use smearor_commons_daemon::glib_forward::GlibContract;
 use smearor_commons_layer::DisplayMode;
 use smearor_commons_layer::SmearorLayer;
@@ -133,7 +134,7 @@ impl PresentationProperty {
     }
 }
 
-impl GlibContract<SmearorPresentation> for PresentationProperty {
+impl Contract for PresentationProperty {
     const INTERFACE_NAME: &'static str = INTERFACE_NAME;
     const OBJECT_PATH: &'static str = OBJECT_PATH;
     const ALL: &'static [Self] = Self::ALL;
@@ -142,11 +143,14 @@ impl GlibContract<SmearorPresentation> for PresentationProperty {
         self.dbus_name()
     }
 
-    fn variant(&self, source: &SmearorPresentation) -> Variant {
-        self.variant(source)
-    }
     fn pspec_name(&self) -> PspecName<'static> {
         self.pspec_name()
+    }
+}
+
+impl GlibContract<SmearorPresentation> for PresentationProperty {
+    fn variant(&self, source: &SmearorPresentation) -> Variant {
+        self.variant(source)
     }
 }
 
@@ -166,7 +170,7 @@ impl FromStr for PresentationProperty {
 mod tests {
     use super::PresentationProperty;
     use smearor_commons_contract::PspecName;
-    use smearor_commons_daemon::glib_forward::GlibContract;
+    use smearor_commons_daemon::glib_forward::Contract;
     use std::str::FromStr;
 
     #[test]

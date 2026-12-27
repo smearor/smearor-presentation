@@ -3,6 +3,7 @@ use crate::names::INTERFACE_NAME;
 use crate::names::INTERFACE_XML;
 use crate::names::OBJECT_PATH;
 use crate::property::PresentationProperty;
+use glib::WeakRef;
 use glib::prelude::*;
 use gtk4::Application;
 use gtk4::gio::DBusConnection;
@@ -29,7 +30,7 @@ pub struct PresentationService {
     /// so `Drop` can take it without moving out of `&mut self`.
     registration_id: Option<RegistrationId>,
     /// Debounced `PropertiesChanged` forwarding.
-    forwarding: SignalForwarding<SmearorPresentation, PresentationProperty>,
+    forwarding: SignalForwarding<WeakRef<SmearorPresentation>, PresentationProperty>,
 }
 
 impl PresentationService {

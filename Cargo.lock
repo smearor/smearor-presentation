@@ -106,9 +106,9 @@ checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 
 [[package]]
 name = "field-offset"
-version = "0.3.7"
+version = "0.3.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3b0a5cff589680ff103df1735af675a35ebc6c8cf4e380414febcd1d08c7e26a"
+checksum = "ad8997c5852f91b33ca373ba3682ce7bb3f17e42f92b801a138cd9ecec0b596c"
 dependencies = [
  "memoffset",
 ]
@@ -799,7 +799,7 @@ checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
 [[package]]
 name = "smearor-commons-contract"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#c00d267c6f79481cbe7b8462ec6ca9c9381f84f1"
+source = "git+https://github.com/smearor/smearor-commons.git#f0ad75b5dfb5df54dcd5fe7500aeb5c987cf1ab4"
 dependencies = [
  "glib",
  "thiserror",
@@ -809,7 +809,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-daemon"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#c00d267c6f79481cbe7b8462ec6ca9c9381f84f1"
+source = "git+https://github.com/smearor/smearor-commons.git#f0ad75b5dfb5df54dcd5fe7500aeb5c987cf1ab4"
 dependencies = [
  "gio",
  "glib",
@@ -823,7 +823,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-dbus"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#c00d267c6f79481cbe7b8462ec6ca9c9381f84f1"
+source = "git+https://github.com/smearor/smearor-commons.git#f0ad75b5dfb5df54dcd5fe7500aeb5c987cf1ab4"
 dependencies = [
  "serde",
  "serde_json",
@@ -836,7 +836,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-geometry"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#c00d267c6f79481cbe7b8462ec6ca9c9381f84f1"
+source = "git+https://github.com/smearor/smearor-commons.git#f0ad75b5dfb5df54dcd5fe7500aeb5c987cf1ab4"
 dependencies = [
  "schemars",
  "serde",
@@ -846,7 +846,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-layer"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#c00d267c6f79481cbe7b8462ec6ca9c9381f84f1"
+source = "git+https://github.com/smearor/smearor-commons.git#f0ad75b5dfb5df54dcd5fe7500aeb5c987cf1ab4"
 dependencies = [
  "gtk4-layer-shell",
  "schemars",
@@ -859,7 +859,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-xdg"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#c00d267c6f79481cbe7b8462ec6ca9c9381f84f1"
+source = "git+https://github.com/smearor/smearor-commons.git#f0ad75b5dfb5df54dcd5fe7500aeb5c987cf1ab4"
 dependencies = [
  "serde",
 ]
