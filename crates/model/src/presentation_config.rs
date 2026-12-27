@@ -67,8 +67,8 @@ impl PresentationConfig {
 
 #[cfg(test)]
 mod tests {
-    use smearor_commons_geometry::Pixels;
     use super::*;
+    use smearor_commons_geometry::Pixels;
 
     #[test]
     fn test_env_pairs_empty() {

@@ -39,8 +39,8 @@ impl PresentationReport {
 
 #[cfg(test)]
 mod tests {
-    use smearor_commons_layer::DisplayMode;
     use super::*;
+    use smearor_commons_layer::DisplayMode;
 
     /// `apply` fills only the mirrored live fields.
     #[test]
