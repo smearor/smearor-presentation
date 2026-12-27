@@ -1,3 +1,4 @@
+use smearor_commons_contract::DBusPropertyName;
 use thiserror::Error;
 
 /// Why a `(property-name, value)` pair could not become a
@@ -12,7 +13,7 @@ pub enum InvalidPresentationProperty {
     #[error("invalid value '{value}' for presentation property {property}")]
     InvalidValue {
         /// The declared property name.
-        property: &'static str,
+        property: DBusPropertyName<'static>,
         /// The offending value.
         value: String,
     },

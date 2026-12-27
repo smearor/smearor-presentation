@@ -68,6 +68,8 @@ impl PresentationConfig {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::property::MODE;
+    use smearor_commons_contract::DBusProperty;
     use smearor_commons_geometry::Pixels;
 
     #[test]
@@ -98,7 +100,7 @@ mod tests {
     #[test]
     fn test_apply() {
         let mut config = PresentationConfig::default();
-        config.apply(PresentationProperty::from_wire("Mode", "fullscreen").expect("parses"));
+        config.apply(PresentationProperty::from_wire(&MODE, "fullscreen").expect("parses"));
         assert_eq!(config.mode, Some(DisplayMode::Fullscreen));
         config.apply(PresentationProperty::ExclusiveZone(ExclusiveZone::Auto));
         assert_eq!(config.exclusive_zone, Some(ExclusiveZone::Auto));

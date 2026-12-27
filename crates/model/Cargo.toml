@@ -13,9 +13,13 @@ readme = "../../README.md"
 [features]
 default = []
 schemars = ["dep:schemars", "smearor-commons-layer/schemars", "smearor-commons-geometry/schemars"]
+zbus = ["dep:zbus", "dep:smearor-commons-dbus", "smearor-commons-contract/zbus", "smearor-commons-layer/zbus"]
 
 [dependencies]
 schemars = { workspace = true, optional = true }
+zbus = { workspace = true, optional = true }
+smearor-commons-contract.workspace = true
+smearor-commons-dbus = { git = "https://github.com/smearor/smearor-commons.git", optional = true }
 serde.workspace = true
 smearor-commons-geometry.workspace = true
 smearor-commons-layer.workspace = true

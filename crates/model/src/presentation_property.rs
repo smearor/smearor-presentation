@@ -3,6 +3,10 @@ use crate::InvalidPresentationProperty;
 use crate::property;
 use serde::Deserialize;
 use serde::Serialize;
+use smearor_commons_contract::DBusProperty;
+use smearor_commons_contract::DBusPropertyName;
+#[cfg(feature = "zbus")]
+use smearor_commons_contract::DBusVariantProperty;
 use smearor_commons_layer::DisplayMode;
 use smearor_commons_layer::SmearorLayer;
 use std::fmt::Display;
@@ -36,9 +40,11 @@ pub enum PresentationProperty {
     Namespace(String),
 }
 
-impl PresentationProperty {
+impl DBusProperty for PresentationProperty {
+    type Error = InvalidPresentationProperty;
+
     /// The property's D-Bus name on `io.smearor.Presentation1`.
-    pub fn dbus_name(&self) -> &'static str {
+    fn dbus_name(&self) -> DBusPropertyName<'static> {
         match self {
             Self::Mode(_) => property::MODE,
             Self::Layer(_) => property::LAYER,
@@ -48,24 +54,15 @@ impl PresentationProperty {
         }
     }
 
-    /// Whether the property accepts writes - `IsLayer` and `Namespace`
-    /// describe the live surface and are read-only.
-    pub fn is_writable(&self) -> bool {
-        match self {
-            Self::Mode(_) | Self::Layer(_) | Self::ExclusiveZone(_) => true,
-            Self::IsLayer(_) | Self::Namespace(_) => false,
-        }
-    }
-
     /// Parses a `property`/`value` pair into the typed property - the
     /// inverse of [`Self::dbus_name`] + [`Display`]. Integers parse
     /// base-10, enum values take their wire names case-insensitively.
-    pub fn from_wire(property_name: &str, value: &str) -> Result<Self, InvalidPresentationProperty> {
-        let invalid = |name: &'static str| InvalidPresentationProperty::InvalidValue {
+    fn from_wire(property_name: &DBusPropertyName<'_>, value: &str) -> Result<Self, Self::Error> {
+        let invalid = |name: DBusPropertyName<'static>| InvalidPresentationProperty::InvalidValue {
             property: name,
             value: value.to_string(),
         };
-        match property_name {
+        match *property_name {
             property::MODE => DisplayMode::from_str(value).map(Self::Mode).map_err(|_| invalid(property::MODE)),
             property::LAYER => SmearorLayer::from_str(value).map(Self::Layer).map_err(|_| invalid(property::LAYER)),
             property::EXCLUSIVE_ZONE => value
@@ -74,7 +71,18 @@ impl PresentationProperty {
                 .map_err(|_| invalid(property::EXCLUSIVE_ZONE)),
             property::IS_LAYER => parse_flag(value).map(Self::IsLayer).ok_or_else(|| invalid(property::IS_LAYER)),
             property::NAMESPACE => Ok(Self::Namespace(value.to_string())),
-            _ => Err(InvalidPresentationProperty::UnknownName(property_name.to_string())),
+            _ => Err(InvalidPresentationProperty::UnknownName(property_name.as_str().to_string())),
+        }
+    }
+}
+
+impl PresentationProperty {
+    /// Whether the property accepts writes - `IsLayer` and `Namespace`
+    /// describe the live surface and are read-only.
+    pub fn is_writable(&self) -> bool {
+        match self {
+            Self::Mode(_) | Self::Layer(_) | Self::ExclusiveZone(_) => true,
+            Self::IsLayer(_) | Self::Namespace(_) => false,
         }
     }
 }
@@ -90,6 +98,25 @@ impl Display for PresentationProperty {
             Self::IsLayer(is_layer) => is_layer.fmt(f),
             Self::Namespace(namespace) => namespace.fmt(f),
         }
+    }
+}
+
+#[cfg(feature = "zbus")]
+impl DBusVariantProperty for PresentationProperty {
+    /// Decodes a `GetAll`/`PropertiesChanged` `(name, value)` pair
+    /// into the typed variant - the `OwnedVariant` counterpart of
+    /// [`Self::from_wire`]; unknown names and undecodable values yield
+    /// `None`.
+    fn from_variant(name: &DBusPropertyName<'_>, value: &zbus::OwnedVariant) -> Option<Self> {
+        use smearor_commons_dbus::VariantExt;
+        Some(match *name {
+            property::MODE => Self::Mode(value.parsed()?),
+            property::LAYER => Self::Layer(value.parsed()?),
+            property::EXCLUSIVE_ZONE => Self::ExclusiveZone(ExclusiveZone::try_from(value).ok()?),
+            property::IS_LAYER => Self::IsLayer(value.flag()?),
+            property::NAMESPACE => Self::Namespace(value.text()?),
+            _ => return None,
+        })
     }
 }
 
@@ -117,7 +144,7 @@ mod tests {
             PresentationProperty::IsLayer(true),
             PresentationProperty::Namespace("photo-book".to_string()),
         ] {
-            let parsed = PresentationProperty::from_wire(property.dbus_name(), &property.to_string()).expect("parses");
+            let parsed = PresentationProperty::from_wire(&property.dbus_name(), &property.to_string()).expect("parses");
             assert_eq!(parsed, property);
         }
     }
@@ -126,20 +153,20 @@ mod tests {
     #[test]
     fn test_from_wire_rejects() {
         assert_eq!(
-            PresentationProperty::from_wire("NoSuchProperty", "x"),
+            PresentationProperty::from_wire(&DBusPropertyName::new("NoSuchProperty"), "x"),
             Err(InvalidPresentationProperty::UnknownName("NoSuchProperty".to_string()))
         );
         assert_eq!(
-            PresentationProperty::from_wire("Mode", "tiled"),
+            PresentationProperty::from_wire(&property::MODE, "tiled"),
             Err(InvalidPresentationProperty::InvalidValue {
-                property: "Mode",
+                property: property::MODE,
                 value: "tiled".to_string()
             })
         );
         assert_eq!(
-            PresentationProperty::from_wire("ExclusiveZone", "far"),
+            PresentationProperty::from_wire(&property::EXCLUSIVE_ZONE, "far"),
             Err(InvalidPresentationProperty::InvalidValue {
-                property: "ExclusiveZone",
+                property: property::EXCLUSIVE_ZONE,
                 value: "far".to_string()
             })
         );

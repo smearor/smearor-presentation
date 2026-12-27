@@ -1,6 +1,4 @@
-use crate::forwarding::SignalForwarding;
 use crate::method::PresentationMethod;
-use crate::names::ERROR_UNKNOWN_METHOD;
 use crate::names::INTERFACE_NAME;
 use crate::names::INTERFACE_XML;
 use crate::names::OBJECT_PATH;
@@ -11,6 +9,8 @@ use gtk4::gio::DBusConnection;
 use gtk4::gio::DBusNodeInfo;
 use gtk4::gio::RegistrationId;
 use gtk4::gio::prelude::ApplicationExt;
+use smearor_commons_contract::well_known::ERROR_UNKNOWN_METHOD;
+use smearor_commons_daemon::glib_forward::SignalForwarding;
 use smearor_presentation::SmearorPresentation;
 use std::str::FromStr;
 use tracing::error;
@@ -29,7 +29,7 @@ pub struct PresentationService {
     /// so `Drop` can take it without moving out of `&mut self`.
     registration_id: Option<RegistrationId>,
     /// Debounced `PropertiesChanged` forwarding.
-    forwarding: SignalForwarding,
+    forwarding: SignalForwarding<SmearorPresentation, PresentationProperty>,
 }
 
 impl PresentationService {
@@ -78,7 +78,7 @@ impl PresentationService {
         match registration_id {
             Ok(registration_id) => {
                 info!(%OBJECT_PATH, %INTERFACE_NAME, "presentation service: D-Bus interface registered");
-                let forwarding = SignalForwarding::new(connection, control);
+                let forwarding = SignalForwarding::watching(connection, control);
                 Some(Self {
                     connection: connection.clone(),
                     registration_id: Some(registration_id),

@@ -16,6 +16,8 @@ default = []
 [dependencies]
 glib.workspace = true
 gtk4.workspace = true
+smearor-commons-contract = { workspace = true, features = ["glib"] }
+smearor-commons-daemon = { workspace = true, features = ["glib"] }
 smearor-commons-layer.workspace = true
 smearor-presentation-model.workspace = true
 smearor-presentation.workspace = true

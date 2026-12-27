@@ -13,23 +13,6 @@ pub const OBJECT_PATH: &str = "/io/smearor/Presentation";
 /// property names.
 pub const ENV_PREFIX: &str = "IO_SMEAROR_PRESENTATION";
 
-/// `org.freedesktop.DBus.Error.InvalidArgs` - returned when a method call's
-/// parameters don't match the interface signature.
-pub(crate) const ERROR_INVALID_ARGS: &str = "org.freedesktop.DBus.Error.InvalidArgs";
-
-/// `org.freedesktop.DBus.Error.UnknownMethod` - returned for method names
-/// the interface does not declare.
-pub(crate) const ERROR_UNKNOWN_METHOD: &str = "org.freedesktop.DBus.Error.UnknownMethod";
-
-/// The standard `org.freedesktop.DBus.Properties` interface - source of the
-/// `PropertiesChanged` signal emitted on property changes.
-pub(crate) const PROPERTIES_INTERFACE: &str = "org.freedesktop.DBus.Properties";
-
-/// `org.freedesktop.DBus.Properties.PropertiesChanged` - emitted on the
-/// [`PROPERTIES_INTERFACE`] carrying every property changed inside the
-/// settle window.
-pub(crate) const SIGNAL_PROPERTIES_CHANGED: &str = "PropertiesChanged";
-
 /// The introspection XML of `io.smearor.Presentation1`.
 pub(crate) const INTERFACE_XML: &str = include_str!("io.smearor.Presentation1.xml");
 
@@ -63,7 +46,7 @@ mod tests {
         let interface = node.lookup_interface(INTERFACE_NAME).expect("io.smearor.Presentation1 must exist");
         for property in PresentationProperty::ALL {
             let name = property.dbus_name();
-            assert!(interface.lookup_property(name).is_some(), "missing property {name}");
+            assert!(interface.lookup_property(name.as_str()).is_some(), "missing property {name}");
             let getter = format!("Get{name}");
             assert!(interface.lookup_method(&getter).is_some(), "missing method {getter}");
             let setter = format!("Set{name}");

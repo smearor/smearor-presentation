@@ -49,7 +49,7 @@ impl EnvironmentOverrides {
     pub fn apply(&self, control: &SmearorPresentation) {
         for (property, raw) in &self.values {
             let Some(variant) = property.parse_env(raw) else {
-                warn!(property = property.dbus_name(), value = raw, "ignoring unparsable presentation env override");
+                warn!(property = property.dbus_name().as_str(), value = raw, "ignoring unparsable presentation env override");
                 continue;
             };
             property.set(control, &variant);

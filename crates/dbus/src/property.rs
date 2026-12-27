@@ -1,6 +1,10 @@
+use crate::names::INTERFACE_NAME;
+use crate::names::OBJECT_PATH;
 use crate::unknown_property::UnknownProperty;
 use glib::Variant;
 use glib::prelude::*;
+use smearor_commons_contract::DBusPropertyName;
+use smearor_commons_daemon::glib_forward::GlibContract;
 use smearor_commons_layer::DisplayMode;
 use smearor_commons_layer::SmearorLayer;
 use smearor_presentation::SmearorPresentation;
@@ -33,7 +37,7 @@ impl PresentationProperty {
     pub(crate) const ALL: &'static [Self] = &[Self::Mode, Self::Layer, Self::ExclusiveZone, Self::IsLayer, Self::Namespace];
 
     /// The D-Bus property name declared in the interface XML.
-    pub(crate) fn dbus_name(&self) -> &'static str {
+    pub(crate) fn dbus_name(&self) -> DBusPropertyName<'static> {
         match self {
             Self::Mode => property::MODE,
             Self::Layer => property::LAYER,
@@ -131,6 +135,23 @@ impl PresentationProperty {
             }),
             Self::IsLayer | Self::Namespace => false,
         }
+    }
+}
+
+impl GlibContract<SmearorPresentation> for PresentationProperty {
+    const INTERFACE_NAME: &'static str = INTERFACE_NAME;
+    const OBJECT_PATH: &'static str = OBJECT_PATH;
+
+    fn dbus_name(&self) -> DBusPropertyName<'static> {
+        self.dbus_name()
+    }
+
+    fn variant(&self, source: &SmearorPresentation) -> Variant {
+        self.variant(source)
+    }
+
+    fn from_pspec_name(name: &str) -> Option<Self> {
+        Self::from_pspec_name(name)
     }
 }
 
