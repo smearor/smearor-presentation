@@ -24,17 +24,10 @@ impl PresentationMethod {
     /// `invocation`. Parameter mismatches and writes to read-only
     /// properties are answered with
     /// `org.freedesktop.DBus.Error.InvalidArgs`.
-    pub(crate) fn dispatch(
-        &self,
-        control: &SmearorPresentation,
-        parameters: &Variant,
-        invocation: DBusMethodInvocation,
-    ) {
+    pub(crate) fn dispatch(&self, control: &SmearorPresentation, parameters: &Variant, invocation: DBusMethodInvocation) {
         match self {
             Self::Set(property) => {
-                let valid = property.is_writable()
-                    && parameters.n_children() == 1
-                    && property.set(control, &parameters.child_value(0));
+                let valid = property.is_writable() && parameters.n_children() == 1 && property.set(control, &parameters.child_value(0));
                 if valid {
                     invocation.return_value(None);
                 } else {
@@ -65,9 +58,8 @@ impl FromStr for PresentationMethod {
         name.strip_prefix("Set")
             .and_then(|property| PresentationProperty::from_str(property).ok().map(Self::Set))
             .or_else(|| {
-                name.strip_prefix("Get").and_then(|property| {
-                    PresentationProperty::from_str(property).ok().map(Self::Get)
-                })
+                name.strip_prefix("Get")
+                    .and_then(|property| PresentationProperty::from_str(property).ok().map(Self::Get))
             })
             .ok_or_else(|| UnknownMethod(name.to_string()))
     }
@@ -81,22 +73,13 @@ mod tests {
 
     #[test]
     fn parses_declared_method_names() {
-        assert_eq!(
-            PresentationMethod::from_str("SetMode"),
-            Ok(PresentationMethod::Set(PresentationProperty::Mode))
-        );
-        assert_eq!(
-            PresentationMethod::from_str("GetMode"),
-            Ok(PresentationMethod::Get(PresentationProperty::Mode))
-        );
+        assert_eq!(PresentationMethod::from_str("SetMode"), Ok(PresentationMethod::Set(PresentationProperty::Mode)));
+        assert_eq!(PresentationMethod::from_str("GetMode"), Ok(PresentationMethod::Get(PresentationProperty::Mode)));
         assert_eq!(
             PresentationMethod::from_str("SetExclusiveZone"),
             Ok(PresentationMethod::Set(PresentationProperty::ExclusiveZone))
         );
-        assert_eq!(
-            PresentationMethod::from_str("GetIsLayer"),
-            Ok(PresentationMethod::Get(PresentationProperty::IsLayer))
-        );
+        assert_eq!(PresentationMethod::from_str("GetIsLayer"), Ok(PresentationMethod::Get(PresentationProperty::IsLayer)));
     }
 
     #[test]

@@ -30,13 +30,7 @@ pub(crate) enum PresentationProperty {
 impl PresentationProperty {
     /// Every declared property - the lookup table `FromStr`,
     /// `from_pspec_name` and the XML-parity test share.
-    pub(crate) const ALL: &'static [Self] = &[
-        Self::Mode,
-        Self::Layer,
-        Self::ExclusiveZone,
-        Self::IsLayer,
-        Self::Namespace,
-    ];
+    pub(crate) const ALL: &'static [Self] = &[Self::Mode, Self::Layer, Self::ExclusiveZone, Self::IsLayer, Self::Namespace];
 
     /// The D-Bus property name declared in the interface XML.
     pub(crate) fn dbus_name(&self) -> &'static str {
@@ -97,10 +91,7 @@ impl PresentationProperty {
     /// Maps a `notify` pspec name to the D-Bus property, if the pspec
     /// is covered by the interface.
     pub(crate) fn from_pspec_name(name: &str) -> Option<Self> {
-        Self::ALL
-            .iter()
-            .copied()
-            .find(|property| property.pspec_name() == name)
+        Self::ALL.iter().copied().find(|property| property.pspec_name() == name)
     }
 
     /// Current value as a D-Bus variant, read from `control`.
@@ -162,14 +153,8 @@ mod tests {
 
     #[test]
     fn parses_declared_property_names() {
-        assert_eq!(
-            PresentationProperty::from_str("Mode"),
-            Ok(PresentationProperty::Mode)
-        );
-        assert_eq!(
-            PresentationProperty::from_str("IsLayer"),
-            Ok(PresentationProperty::IsLayer)
-        );
+        assert_eq!(PresentationProperty::from_str("Mode"), Ok(PresentationProperty::Mode));
+        assert_eq!(PresentationProperty::from_str("IsLayer"), Ok(PresentationProperty::IsLayer));
     }
 
     #[test]
@@ -180,23 +165,14 @@ mod tests {
 
     #[test]
     fn maps_notify_pspec_names() {
-        assert_eq!(
-            PresentationProperty::from_pspec_name("mode"),
-            Some(PresentationProperty::Mode)
-        );
-        assert_eq!(
-            PresentationProperty::from_pspec_name("is-layer"),
-            Some(PresentationProperty::IsLayer)
-        );
+        assert_eq!(PresentationProperty::from_pspec_name("mode"), Some(PresentationProperty::Mode));
+        assert_eq!(PresentationProperty::from_pspec_name("is-layer"), Some(PresentationProperty::IsLayer));
         assert_eq!(PresentationProperty::from_pspec_name("window"), None);
     }
 
     #[test]
     fn read_only_properties_have_no_env_or_setter() {
-        for property in [
-            PresentationProperty::IsLayer,
-            PresentationProperty::Namespace,
-        ] {
+        for property in [PresentationProperty::IsLayer, PresentationProperty::Namespace] {
             assert!(!property.is_writable());
             assert!(property.env_name().is_none());
         }

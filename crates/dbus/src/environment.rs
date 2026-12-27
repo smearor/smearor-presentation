@@ -33,11 +33,7 @@ impl EnvironmentOverrides {
     fn from_lookup(lookup: impl Fn(&'static str) -> Option<String>) -> Self {
         let values = PresentationProperty::ALL
             .iter()
-            .filter_map(|property| {
-                property
-                    .env_name()
-                    .and_then(|name| lookup(name).map(|raw| (*property, raw)))
-            })
+            .filter_map(|property| property.env_name().and_then(|name| lookup(name).map(|raw| (*property, raw))))
             .collect();
         Self { values }
     }
@@ -53,11 +49,7 @@ impl EnvironmentOverrides {
     pub fn apply(&self, control: &SmearorPresentation) {
         for (property, raw) in &self.values {
             let Some(variant) = property.parse_env(raw) else {
-                warn!(
-                    property = property.dbus_name(),
-                    value = raw,
-                    "ignoring unparsable presentation env override"
-                );
+                warn!(property = property.dbus_name(), value = raw, "ignoring unparsable presentation env override");
                 continue;
             };
             property.set(control, &variant);
@@ -101,17 +93,10 @@ mod tests {
                 .iter()
                 .find(|property| property.env_name() == Some(env_name))
                 .unwrap_or_else(|| panic!("no property for {env_name}"));
-            assert!(
-                property.parse_env(raw).is_some(),
-                "{env_name}={raw} failed to parse"
-            );
+            assert!(property.parse_env(raw).is_some(), "{env_name}={raw} failed to parse");
         }
         assert!(PresentationProperty::Mode.parse_env("tiled").is_none());
-        assert!(
-            PresentationProperty::ExclusiveZone
-                .parse_env("far")
-                .is_none()
-        );
+        assert!(PresentationProperty::ExclusiveZone.parse_env("far").is_none());
     }
 
     #[test]

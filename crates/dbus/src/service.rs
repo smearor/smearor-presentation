@@ -40,10 +40,7 @@ impl PresentationService {
     /// registration closures keep `control` alive for the lifetime
     /// of the service.
     pub fn register(connection: &DBusConnection, control: &SmearorPresentation) -> Option<Self> {
-        let interface = match DBusNodeInfo::for_xml(INTERFACE_XML)
-            .ok()
-            .and_then(|node| node.lookup_interface(INTERFACE_NAME))
-        {
+        let interface = match DBusNodeInfo::for_xml(INTERFACE_XML).ok().and_then(|node| node.lookup_interface(INTERFACE_NAME)) {
             Some(interface) => interface,
             None => {
                 error!("presentation service: failed to parse interface XML");
@@ -57,11 +54,9 @@ impl PresentationService {
         let registration_id = connection
             .register_object(OBJECT_PATH, &interface)
             .method_call(
-                move |_connection, _sender, _path, _interface, method, parameters, invocation| {
-                    match PresentationMethod::from_str(method) {
-                        Ok(method) => method.dispatch(&method_control, &parameters, invocation),
-                        Err(_) => invocation.return_dbus_error(ERROR_UNKNOWN_METHOD, method),
-                    }
+                move |_connection, _sender, _path, _interface, method, parameters, invocation| match PresentationMethod::from_str(method) {
+                    Ok(method) => method.dispatch(&method_control, &parameters, invocation),
+                    Err(_) => invocation.return_dbus_error(ERROR_UNKNOWN_METHOD, method),
                 },
             )
             .property(move |_connection, _sender, _path, _interface, property| {
@@ -73,13 +68,9 @@ impl PresentationService {
                 }
             })
             .set_property(
-                move |_connection, _sender, _path, _interface, property, value| {
-                    match PresentationProperty::from_str(property) {
-                        Ok(property) => {
-                            property.is_writable() && property.set(&set_control, &value)
-                        }
-                        Err(_) => false,
-                    }
+                move |_connection, _sender, _path, _interface, property, value| match PresentationProperty::from_str(property) {
+                    Ok(property) => property.is_writable() && property.set(&set_control, &value),
+                    Err(_) => false,
                 },
             )
             .build();
@@ -106,10 +97,7 @@ impl PresentationService {
     /// [`PresentationService::register`] for the common
     /// `GtkApplication`/`AdwApplication` case; `None` when the
     /// application is not registered on a bus.
-    pub fn register_for_application(
-        application: &impl IsA<Application>,
-        control: &SmearorPresentation,
-    ) -> Option<Self> {
+    pub fn register_for_application(application: &impl IsA<Application>, control: &SmearorPresentation) -> Option<Self> {
         application
             .upcast_ref::<Application>()
             .dbus_connection()

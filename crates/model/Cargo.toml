@@ -12,11 +12,12 @@ readme = "../../README.md"
 
 [features]
 default = []
-schemars = ["dep:schemars", "smearor-commons-layer/schemars"]
+schemars = ["dep:schemars", "smearor-commons-layer/schemars", "smearor-commons-geometry/schemars"]
 
 [dependencies]
 schemars = { workspace = true, optional = true }
 serde.workspace = true
+smearor-commons-geometry.workspace = true
 smearor-commons-layer.workspace = true
 thiserror.workspace = true
 

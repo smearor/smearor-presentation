@@ -4,6 +4,8 @@
 //! [`crate::PresentationProperty`] and the interface XML share these
 //! literals so the wire names cannot drift.
 
+use smearor_commons_layer::ExclusiveZone;
+
 /// `Mode` (s, readwrite) - the desired [`smearor_commons_layer::DisplayMode`]
 /// wire name: `windowed`, `fullscreen` or `layer`.
 pub const MODE: &str = "Mode";
@@ -31,4 +33,4 @@ pub const NAMESPACE: &str = "Namespace";
 /// `ExclusiveZone` sentinel asking for the compositor's automatic
 /// exclusive zone (the window-size reservation layer-shell enables
 /// with `auto_exclusive_zone_enable`).
-pub const EXCLUSIVE_ZONE_AUTO: i32 = -2;
+pub const EXCLUSIVE_ZONE_AUTO: ExclusiveZone = ExclusiveZone::Auto;

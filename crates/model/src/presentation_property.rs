@@ -1,3 +1,4 @@
+use crate::ExclusiveZone;
 use crate::InvalidPresentationProperty;
 use crate::property;
 use serde::Deserialize;
@@ -28,7 +29,7 @@ pub enum PresentationProperty {
     Layer(SmearorLayer),
     /// `ExclusiveZone` (i) - pixels reserved along the surface edges;
     /// [`property::EXCLUSIVE_ZONE_AUTO`] asks for the automatic zone.
-    ExclusiveZone(i32),
+    ExclusiveZone(ExclusiveZone),
     /// `IsLayer` (b) - read-only: the live surface is a layer surface.
     IsLayer(bool),
     /// `Namespace` (s) - read-only: the layer-shell namespace.
@@ -59,32 +60,21 @@ impl PresentationProperty {
     /// Parses a `property`/`value` pair into the typed property - the
     /// inverse of [`Self::dbus_name`] + [`Display`]. Integers parse
     /// base-10, enum values take their wire names case-insensitively.
-    pub fn from_wire(
-        property_name: &str,
-        value: &str,
-    ) -> Result<Self, InvalidPresentationProperty> {
+    pub fn from_wire(property_name: &str, value: &str) -> Result<Self, InvalidPresentationProperty> {
         let invalid = |name: &'static str| InvalidPresentationProperty::InvalidValue {
             property: name,
             value: value.to_string(),
         };
         match property_name {
-            property::MODE => DisplayMode::from_str(value)
-                .map(Self::Mode)
-                .map_err(|_| invalid(property::MODE)),
-            property::LAYER => SmearorLayer::from_str(value)
-                .map(Self::Layer)
-                .map_err(|_| invalid(property::LAYER)),
+            property::MODE => DisplayMode::from_str(value).map(Self::Mode).map_err(|_| invalid(property::MODE)),
+            property::LAYER => SmearorLayer::from_str(value).map(Self::Layer).map_err(|_| invalid(property::LAYER)),
             property::EXCLUSIVE_ZONE => value
-                .parse::<i32>()
+                .parse::<ExclusiveZone>()
                 .map(Self::ExclusiveZone)
                 .map_err(|_| invalid(property::EXCLUSIVE_ZONE)),
-            property::IS_LAYER => parse_flag(value)
-                .map(Self::IsLayer)
-                .ok_or_else(|| invalid(property::IS_LAYER)),
+            property::IS_LAYER => parse_flag(value).map(Self::IsLayer).ok_or_else(|| invalid(property::IS_LAYER)),
             property::NAMESPACE => Ok(Self::Namespace(value.to_string())),
-            _ => Err(InvalidPresentationProperty::UnknownName(
-                property_name.to_string(),
-            )),
+            _ => Err(InvalidPresentationProperty::UnknownName(property_name.to_string())),
         }
     }
 }
@@ -123,13 +113,11 @@ mod tests {
         for property in [
             PresentationProperty::Mode(DisplayMode::Layer),
             PresentationProperty::Layer(SmearorLayer::Overlay),
-            PresentationProperty::ExclusiveZone(-1),
+            PresentationProperty::ExclusiveZone(ExclusiveZone::DontCare),
             PresentationProperty::IsLayer(true),
             PresentationProperty::Namespace("photo-book".to_string()),
         ] {
-            let parsed =
-                PresentationProperty::from_wire(property.dbus_name(), &property.to_string())
-                    .expect("parses");
+            let parsed = PresentationProperty::from_wire(property.dbus_name(), &property.to_string()).expect("parses");
             assert_eq!(parsed, property);
         }
     }
@@ -139,9 +127,7 @@ mod tests {
     fn test_from_wire_rejects() {
         assert_eq!(
             PresentationProperty::from_wire("NoSuchProperty", "x"),
-            Err(InvalidPresentationProperty::UnknownName(
-                "NoSuchProperty".to_string()
-            ))
+            Err(InvalidPresentationProperty::UnknownName("NoSuchProperty".to_string()))
         );
         assert_eq!(
             PresentationProperty::from_wire("Mode", "tiled"),

@@ -54,14 +54,12 @@ impl SmearorPresentation {
         self.notify("is-layer");
 
         if is_layer {
-            self.imp()
-                .namespace
-                .replace(window.namespace().map(|name| name.to_string()));
+            self.imp().namespace.replace(window.namespace().map(|name| name.to_string()));
             self.notify("namespace");
             self.set_display_mode(DisplayMode::Layer);
             self.set_smearor_layer(SmearorLayer::from(window.layer()));
             self.set_exclusive_zone(if window.auto_exclusive_zone_is_enabled() {
-                EXCLUSIVE_ZONE_AUTO
+                EXCLUSIVE_ZONE_AUTO.as_i32()
             } else {
                 window.exclusive_zone()
             });
@@ -146,7 +144,7 @@ impl SmearorPresentation {
         if let Some(window) = self.window()
             && window.is_layer_window()
         {
-            if zone == EXCLUSIVE_ZONE_AUTO {
+            if zone == EXCLUSIVE_ZONE_AUTO.as_i32() {
                 window.auto_exclusive_zone_enable();
             } else {
                 window.set_exclusive_zone(zone);
@@ -157,10 +155,6 @@ impl SmearorPresentation {
     /// The bound window, upgraded - `None` before `install` or once
     /// the window is gone.
     pub fn window(&self) -> Option<Window> {
-        self.imp()
-            .window
-            .borrow()
-            .as_ref()
-            .and_then(|weak| weak.upgrade())
+        self.imp().window.borrow().as_ref().and_then(|weak| weak.upgrade())
     }
 }

@@ -34,8 +34,7 @@ impl SignalForwarding {
     /// Connects `notify` on the control. All covered properties are
     /// accumulated per settle window and emitted debounced.
     pub(crate) fn new(connection: &DBusConnection, control: &SmearorPresentation) -> Self {
-        let changed: Rc<RefCell<HashMap<&'static str, Variant>>> =
-            Rc::new(RefCell::new(HashMap::new()));
+        let changed: Rc<RefCell<HashMap<&'static str, Variant>>> = Rc::new(RefCell::new(HashMap::new()));
         let pending: Rc<RefCell<Option<SourceId>>> = Rc::new(RefCell::new(None));
         let control_ref = control.downgrade();
 
@@ -64,9 +63,7 @@ impl SignalForwarding {
         if let Some(source_id) = self.pending.borrow_mut().take() {
             source_id.remove();
         }
-        if let (Some(control), Some(handler)) =
-            (self.control.upgrade(), self.control_handler.take())
-        {
+        if let (Some(control), Some(handler)) = (self.control.upgrade(), self.control_handler.take()) {
             control.disconnect(handler);
         }
     }

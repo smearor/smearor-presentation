@@ -42,9 +42,7 @@ impl ForwardState {
         let Some(control) = self.control.upgrade() else {
             return;
         };
-        self.changed
-            .borrow_mut()
-            .insert(property.dbus_name(), property.variant(&control));
+        self.changed.borrow_mut().insert(property.dbus_name(), property.variant(&control));
         if let Some(source_id) = self.pending.borrow_mut().take() {
             source_id.remove();
         }
@@ -68,13 +66,10 @@ impl ForwardState {
             return;
         }
         let properties_changed = (INTERFACE_NAME, changed, Vec::<String>::new()).to_variant();
-        if let Err(error) = self.connection.emit_signal(
-            None,
-            OBJECT_PATH,
-            PROPERTIES_INTERFACE,
-            SIGNAL_PROPERTIES_CHANGED,
-            Some(&properties_changed),
-        ) {
+        if let Err(error) = self
+            .connection
+            .emit_signal(None, OBJECT_PATH, PROPERTIES_INTERFACE, SIGNAL_PROPERTIES_CHANGED, Some(&properties_changed))
+        {
             warn!(%error, "presentation service: failed to emit PropertiesChanged");
         }
     }

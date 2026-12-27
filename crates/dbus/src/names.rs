@@ -45,15 +45,10 @@ mod tests {
     #[test]
     fn interface_xml_parses_and_contains_presentation1() {
         let node = DBusNodeInfo::for_xml(INTERFACE_XML).expect("interface XML must parse");
-        let interface = node
-            .lookup_interface(INTERFACE_NAME)
-            .expect("io.smearor.Presentation1 must exist");
+        let interface = node.lookup_interface(INTERFACE_NAME).expect("io.smearor.Presentation1 must exist");
         assert_eq!(interface.name(), INTERFACE_NAME);
         for method in ["SetMode", "GetMode", "GetIsLayer"] {
-            assert!(
-                interface.lookup_method(method).is_some(),
-                "missing method {method}"
-            );
+            assert!(interface.lookup_method(method).is_some(), "missing method {method}");
         }
         assert!(interface.lookup_property("ExclusiveZone").is_some());
     }
@@ -65,47 +60,23 @@ mod tests {
     #[test]
     fn declared_names_match_the_dispatch_enums() {
         let node = DBusNodeInfo::for_xml(INTERFACE_XML).expect("interface XML must parse");
-        let interface = node
-            .lookup_interface(INTERFACE_NAME)
-            .expect("io.smearor.Presentation1 must exist");
+        let interface = node.lookup_interface(INTERFACE_NAME).expect("io.smearor.Presentation1 must exist");
         for property in PresentationProperty::ALL {
             let name = property.dbus_name();
-            assert!(
-                interface.lookup_property(name).is_some(),
-                "missing property {name}"
-            );
+            assert!(interface.lookup_property(name).is_some(), "missing property {name}");
             let getter = format!("Get{name}");
-            assert!(
-                interface.lookup_method(&getter).is_some(),
-                "missing method {getter}"
-            );
+            assert!(interface.lookup_method(&getter).is_some(), "missing method {getter}");
             let setter = format!("Set{name}");
             if property.is_writable() {
-                assert!(
-                    interface.lookup_method(&setter).is_some(),
-                    "missing method {setter}"
-                );
+                assert!(interface.lookup_method(&setter).is_some(), "missing method {setter}");
             } else {
-                assert!(
-                    interface.lookup_method(&setter).is_none(),
-                    "read-only property declares {setter}"
-                );
+                assert!(interface.lookup_method(&setter).is_none(), "read-only property declares {setter}");
             }
         }
         // And the other direction: the declared names the service will
         // actually see must parse.
-        for method in [
-            "SetMode",
-            "GetMode",
-            "SetLayer",
-            "GetExclusiveZone",
-            "GetIsLayer",
-            "GetNamespace",
-        ] {
-            assert!(
-                PresentationMethod::from_str(method).is_ok(),
-                "declared method {method} does not parse"
-            );
+        for method in ["SetMode", "GetMode", "SetLayer", "GetExclusiveZone", "GetIsLayer", "GetNamespace"] {
+            assert!(PresentationMethod::from_str(method).is_ok(), "declared method {method} does not parse");
         }
     }
 }
