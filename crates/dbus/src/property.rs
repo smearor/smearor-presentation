@@ -4,6 +4,7 @@ use crate::unknown_property::UnknownProperty;
 use glib::Variant;
 use glib::prelude::*;
 use smearor_commons_contract::DBusPropertyName;
+use smearor_commons_contract::PspecName;
 use smearor_commons_daemon::glib_forward::GlibContract;
 use smearor_commons_layer::DisplayMode;
 use smearor_commons_layer::SmearorLayer;
@@ -59,7 +60,7 @@ impl PresentationProperty {
     /// The GObject property name emitted by `notify` -
     /// `smearor_presentation::property_name`, kebab-case on
     /// `SmearorPresentation`.
-    fn pspec_name(&self) -> &'static str {
+    fn pspec_name(&self) -> PspecName<'static> {
         match self {
             Self::Mode => property_name::MODE,
             Self::Layer => property_name::LAYER,
@@ -90,12 +91,6 @@ impl PresentationProperty {
             Self::ExclusiveZone => raw.parse::<i32>().ok()?.to_variant(),
             Self::IsLayer | Self::Namespace => return None,
         })
-    }
-
-    /// Maps a `notify` pspec name to the D-Bus property, if the pspec
-    /// is covered by the interface.
-    pub(crate) fn from_pspec_name(name: &str) -> Option<Self> {
-        Self::ALL.iter().copied().find(|property| property.pspec_name() == name)
     }
 
     /// Current value as a D-Bus variant, read from `control`.
@@ -141,6 +136,7 @@ impl PresentationProperty {
 impl GlibContract<SmearorPresentation> for PresentationProperty {
     const INTERFACE_NAME: &'static str = INTERFACE_NAME;
     const OBJECT_PATH: &'static str = OBJECT_PATH;
+    const ALL: &'static [Self] = Self::ALL;
 
     fn dbus_name(&self) -> DBusPropertyName<'static> {
         self.dbus_name()
@@ -149,9 +145,8 @@ impl GlibContract<SmearorPresentation> for PresentationProperty {
     fn variant(&self, source: &SmearorPresentation) -> Variant {
         self.variant(source)
     }
-
-    fn from_pspec_name(name: &str) -> Option<Self> {
-        Self::from_pspec_name(name)
+    fn pspec_name(&self) -> PspecName<'static> {
+        self.pspec_name()
     }
 }
 
@@ -170,6 +165,8 @@ impl FromStr for PresentationProperty {
 #[cfg(test)]
 mod tests {
     use super::PresentationProperty;
+    use smearor_commons_contract::PspecName;
+    use smearor_commons_daemon::glib_forward::GlibContract;
     use std::str::FromStr;
 
     #[test]
@@ -186,9 +183,9 @@ mod tests {
 
     #[test]
     fn maps_notify_pspec_names() {
-        assert_eq!(PresentationProperty::from_pspec_name("mode"), Some(PresentationProperty::Mode));
-        assert_eq!(PresentationProperty::from_pspec_name("is-layer"), Some(PresentationProperty::IsLayer));
-        assert_eq!(PresentationProperty::from_pspec_name("window"), None);
+        assert_eq!(PresentationProperty::from_pspec_name(&PspecName::new("mode")), Some(PresentationProperty::Mode));
+        assert_eq!(PresentationProperty::from_pspec_name(&PspecName::new("is-layer")), Some(PresentationProperty::IsLayer));
+        assert_eq!(PresentationProperty::from_pspec_name(&PspecName::new("window")), None);
     }
 
     #[test]

@@ -17,6 +17,7 @@ default = []
 glib.workspace = true
 gtk4.workspace = true
 gtk4-layer-shell.workspace = true
+smearor-commons-contract = { workspace = true, features = ["glib"] }
 smearor-commons-layer = { workspace = true, features = ["gtk4-layer-shell"] }
 smearor-presentation-model.workspace = true
 tracing.workspace = true
