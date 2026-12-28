@@ -13,3 +13,14 @@ pub const EXCLUSIVE_ZONE: PspecName<'static> = PspecName::new("exclusive-zone");
 pub const IS_LAYER: PspecName<'static> = PspecName::new("is-layer");
 /// `namespace` - the surface's layer-shell namespace.
 pub const NAMESPACE: PspecName<'static> = PspecName::new("namespace");
+/// `anchors` - the edges the layer surface docks to, an `Anchors`
+/// wire string (`top;bottom;left;right`).
+pub const ANCHORS: PspecName<'static> = PspecName::new("anchors");
+/// `margins` - per-edge pixel offsets, a `Margins` wire string
+/// (`top=12;left=0`).
+pub const MARGINS: PspecName<'static> = PspecName::new("margins");
+/// `keyboard-interactivity` - the layer-shell keyboard mode, a
+/// `KeyboardInteractivity` wire name.
+pub const KEYBOARD_INTERACTIVITY: PspecName<'static> = PspecName::new("keyboard-interactivity");
+/// `on-all-workspaces` - the desired all-workspaces pick.
+pub const ON_ALL_WORKSPACES: PspecName<'static> = PspecName::new("on-all-workspaces");

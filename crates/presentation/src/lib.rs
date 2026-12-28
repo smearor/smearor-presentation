@@ -8,7 +8,10 @@
 //! the application's bus connection and `notify` consumers observe
 //! every change.
 
+mod backend;
 mod presentation;
 
+pub use backend::PresentationBackend;
+pub use backend::WatchCallback;
 pub use presentation::SmearorPresentation;
 pub use presentation::property_name;

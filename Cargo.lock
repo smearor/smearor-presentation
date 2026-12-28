@@ -872,6 +872,7 @@ dependencies = [
  "gtk4",
  "gtk4-layer-shell",
  "smearor-commons-contract",
+ "smearor-commons-geometry",
  "smearor-commons-layer",
  "smearor-presentation-model",
  "tracing",

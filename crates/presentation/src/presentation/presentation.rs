@@ -4,10 +4,17 @@ use glib::prelude::*;
 use glib::subclass::prelude::ObjectSubclassIsExt;
 use gtk4::Window;
 use gtk4::prelude::GtkWindowExt;
+use gtk4_layer_shell::Edge;
 use gtk4_layer_shell::LayerShell;
+use smearor_commons_geometry::Pixels;
+use smearor_commons_layer::AnchorEdge;
+use smearor_commons_layer::Anchors;
 use smearor_commons_layer::DisplayMode;
+use smearor_commons_layer::KeyboardInteractivity;
+use smearor_commons_layer::Margins;
 use smearor_commons_layer::SmearorLayer;
 use smearor_presentation_model::property::EXCLUSIVE_ZONE_AUTO;
+use std::collections::BTreeMap;
 
 glib::wrapper! {
     /// Live presentation control for a `gtk4::Window`: the desired
@@ -63,6 +70,24 @@ impl SmearorPresentation {
             } else {
                 window.exclusive_zone()
             });
+            self.set_anchors(
+                Anchors::from(
+                    AnchorEdge::ALL
+                        .into_iter()
+                        .filter(|edge| window.is_anchor(Edge::from(*edge)))
+                        .collect::<Vec<_>>(),
+                )
+                .to_string(),
+            );
+            self.set_margins(
+                Margins::from(BTreeMap::from_iter(AnchorEdge::ALL.into_iter().filter_map(|edge| {
+                    let pixels = window.margin(Edge::from(edge));
+                    (pixels != 0).then(|| (edge, Pixels::new(pixels)))
+                })))
+                .to_string(),
+            );
+            self.set_keyboard_interactivity(KeyboardInteractivity::from(window.keyboard_mode()).wire_name().to_string());
+            self.set_on_all_workspaces(true);
         } else {
             self.set_display_mode(if window.is_fullscreen() {
                 DisplayMode::Fullscreen
@@ -151,6 +176,45 @@ impl SmearorPresentation {
             }
         }
     }
+
+    /// The `anchors` setter's live side effect - set-replace: every
+    /// edge not in `anchors` is unanchored.
+    pub(crate) fn apply_anchors(&self, anchors: &Anchors) {
+        if let Some(window) = self.window()
+            && window.is_layer_window()
+        {
+            for edge in AnchorEdge::ALL {
+                window.set_anchor(Edge::from(edge), anchors.contains(edge));
+            }
+        }
+    }
+
+    /// The `margins` setter's live side effect - set-replace: edges
+    /// absent from the map get a `0` margin.
+    pub(crate) fn apply_margins(&self, margins: &Margins) {
+        if let Some(window) = self.window()
+            && window.is_layer_window()
+        {
+            for edge in AnchorEdge::ALL {
+                window.set_margin(Edge::from(edge), margins.margin(edge).0);
+            }
+        }
+    }
+
+    /// The `keyboard-interactivity` setter's live side effect.
+    pub(crate) fn apply_keyboard_interactivity(&self, mode: KeyboardInteractivity) {
+        if let Some(window) = self.window()
+            && window.is_layer_window()
+        {
+            window.set_keyboard_mode(mode.into());
+        }
+    }
+
+    /// The `on-all-workspaces` setter's live side effect - none:
+    /// being on all workspaces is inherent on layer surfaces and no
+    /// portable apply path exists on toplevels; the pick persists as
+    /// desired state for the next launch.
+    pub(crate) fn apply_on_all_workspaces(&self, _flag: bool) {}
 
     /// The bound window, upgraded - `None` before `install` or once
     /// the window is gone.

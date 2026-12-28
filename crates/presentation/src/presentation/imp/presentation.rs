@@ -7,7 +7,11 @@ use glib::WeakRef;
 use glib::prelude::*;
 use glib::subclass::prelude::*;
 use gtk4::Window;
+use smearor_commons_layer::AnchorEdge;
+use smearor_commons_layer::Anchors;
 use smearor_commons_layer::DisplayMode;
+use smearor_commons_layer::KeyboardInteractivity;
+use smearor_commons_layer::Margins;
 use smearor_commons_layer::SmearorLayer;
 use std::cell::Cell;
 use std::cell::RefCell;
@@ -45,6 +49,21 @@ pub struct SmearorPresentationImpl {
     /// toplevels).
     #[property(get, nullable)]
     pub namespace: RefCell<Option<String>>,
+    /// The desired anchor set's wire string - `top;bottom;left;right`
+    /// anchors all four edges, the empty string leaves the surface
+    /// free-floating.
+    #[property(get, set = Self::set_anchors, explicit_notify)]
+    pub anchors: RefCell<String>,
+    /// The desired per-edge margins' wire string - `top=12;left=0`.
+    #[property(get, set = Self::set_margins, explicit_notify)]
+    pub margins: RefCell<String>,
+    /// The desired keyboard mode's wire name - a
+    /// `KeyboardInteractivity` spelling.
+    #[property(get, set = Self::set_keyboard_interactivity, explicit_notify)]
+    pub keyboard_interactivity: RefCell<String>,
+    /// The desired all-workspaces pick.
+    #[property(get, set = Self::set_on_all_workspaces, explicit_notify)]
+    pub on_all_workspaces: Cell<bool>,
     /// The window the control drives; weak so dropping the window
     /// does not keep the control alive (and vice versa).
     pub window: RefCell<Option<WeakRef<Window>>>,
@@ -62,6 +81,10 @@ impl Default for SmearorPresentationImpl {
             exclusive_zone: Cell::new(-1),
             is_layer: Cell::new(false),
             namespace: RefCell::new(None),
+            anchors: RefCell::new(Anchors::from(AnchorEdge::ALL.to_vec()).to_string()),
+            margins: RefCell::new(String::new()),
+            keyboard_interactivity: RefCell::new(KeyboardInteractivity::None.wire_name().to_string()),
+            on_all_workspaces: Cell::new(false),
             window: RefCell::new(None),
             fullscreen_handler: RefCell::new(None),
         }
@@ -129,5 +152,61 @@ impl SmearorPresentationImpl {
         }
         self.obj().apply_exclusive_zone(zone);
         self.obj().notify_exclusive_zone();
+    }
+
+    /// Stores the anchors' wire string and applies the set to the
+    /// bound window when it is a layer-shell surface.
+    fn set_anchors(&self, wire: String) {
+        let Ok(anchors) = Anchors::from_str(&wire) else {
+            warn!(%wire, "presentation: ignoring invalid anchors");
+            return;
+        };
+        if *self.anchors.borrow() == anchors.to_string() {
+            return;
+        }
+        self.anchors.replace(anchors.to_string());
+        self.obj().apply_anchors(&anchors);
+        self.obj().notify_anchors();
+    }
+
+    /// Stores the margins' wire string and applies them to the bound
+    /// window when it is a layer-shell surface.
+    fn set_margins(&self, wire: String) {
+        let Ok(margins) = Margins::from_str(&wire) else {
+            warn!(%wire, "presentation: ignoring invalid margins");
+            return;
+        };
+        if *self.margins.borrow() == margins.to_string() {
+            return;
+        }
+        self.margins.replace(margins.to_string());
+        self.obj().apply_margins(&margins);
+        self.obj().notify_margins();
+    }
+
+    /// Stores the keyboard mode's wire name and applies it to the
+    /// bound window when it is a layer-shell surface.
+    fn set_keyboard_interactivity(&self, name: String) {
+        let Ok(mode) = KeyboardInteractivity::from_str(&name) else {
+            warn!(%name, "presentation: ignoring invalid keyboard interactivity");
+            return;
+        };
+        if *self.keyboard_interactivity.borrow() == mode.wire_name() {
+            return;
+        }
+        self.keyboard_interactivity.replace(mode.wire_name().to_string());
+        self.obj().apply_keyboard_interactivity(mode);
+        self.obj().notify_keyboard_interactivity();
+    }
+
+    /// Stores the all-workspaces pick - desired state only: on layer
+    /// surfaces being on all workspaces is inherent, on toplevels no
+    /// portable apply path exists.
+    fn set_on_all_workspaces(&self, flag: bool) {
+        if self.on_all_workspaces.replace(flag) == flag {
+            return;
+        }
+        self.obj().apply_on_all_workspaces(flag);
+        self.obj().notify_on_all_workspaces();
     }
 }
