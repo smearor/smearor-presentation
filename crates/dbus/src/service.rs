@@ -166,8 +166,10 @@ mod tests {
     use smearor_presentation::PresentationBackend;
     use smearor_presentation::WatchCallback;
     use smearor_presentation::property_name;
+    use smearor_presentation_model::DisplayMode;
     use smearor_presentation_model::ExclusiveZone;
     use smearor_presentation_model::PresentationCapabilities;
+    use smearor_presentation_model::SmearorLayer;
     use std::cell::Cell;
     use std::cell::RefCell;
     use std::collections::HashMap;
@@ -248,10 +250,11 @@ mod tests {
         assert!(interface.lookup_method("SetExclusiveZone").is_some());
         assert!(interface.lookup_method("GetExclusiveZone").is_some());
         // Always-declared, independent of the flags.
-        assert!(interface.lookup_property("IsLayer").is_some());
-        assert!(interface.lookup_property("Namespace").is_some());
-        assert!(interface.lookup_method("GetIsLayer").is_some());
-        assert!(interface.lookup_method("GetNamespace").is_some());
+        for declared in ["IsLayer", "Namespace", "SupportedProperties", "SupportedModes", "SupportedLayers"] {
+            assert!(interface.lookup_property(declared).is_some(), "{declared} is always declared");
+            assert!(interface.lookup_method(&format!("Get{declared}")).is_some());
+            assert!(interface.lookup_method(&format!("Set{declared}")).is_none());
+        }
         for dropped in ["Mode", "Layer", "Anchors", "Margins", "KeyboardInteractivity", "OnAllWorkspaces"] {
             assert!(interface.lookup_property(dropped).is_none(), "{dropped} should be filtered");
             assert!(interface.lookup_method(&format!("Set{dropped}")).is_none());
@@ -291,6 +294,64 @@ mod tests {
         // The domain's negative sentinel (`-1` = DontCare) is valid.
         assert!(PresentationProperty::ExclusiveZone.set(&backend, &(-1).to_variant()));
         assert_eq!(backend.exclusive_zone(), ExclusiveZone::DontCare);
+    }
+
+    /// A toplevel-only backend: `Mode`/`Layer` declared, but the value
+    /// domains exclude `layer` surfaces and the lower layer levels.
+    #[derive(Debug)]
+    struct WindowedBackend {
+        mode: Cell<DisplayMode>,
+        layer: Cell<SmearorLayer>,
+    }
+
+    impl PresentationBackend for WindowedBackend {
+        fn mode(&self) -> DisplayMode {
+            self.mode.get()
+        }
+
+        fn set_mode(&self, mode: DisplayMode) {
+            self.mode.set(mode);
+        }
+
+        fn layer(&self) -> SmearorLayer {
+            self.layer.get()
+        }
+
+        fn set_layer(&self, layer: SmearorLayer) {
+            self.layer.set(layer);
+        }
+
+        fn capabilities(&self) -> PresentationCapabilities {
+            PresentationCapabilities::MODE | PresentationCapabilities::LAYER
+        }
+
+        fn supported_modes(&self) -> Vec<DisplayMode> {
+            vec![DisplayMode::Windowed, DisplayMode::Fullscreen]
+        }
+
+        fn supported_layers(&self) -> Vec<SmearorLayer> {
+            vec![SmearorLayer::Top, SmearorLayer::Overlay]
+        }
+    }
+
+    /// `set` gates the value against the declared domain, not just
+    /// the type: `layer` mode and `bottom` layer parse fine but lie
+    /// outside `supported_modes`/`supported_layers` -> `InvalidArgs`.
+    #[test]
+    fn set_rejects_values_outside_the_declared_domains() {
+        let backend = WindowedBackend {
+            mode: Cell::new(DisplayMode::Windowed),
+            layer: Cell::new(SmearorLayer::Top),
+        };
+        assert!(!PresentationProperty::Mode.set(&backend, &"layer".to_variant()));
+        assert!(!PresentationProperty::Layer.set(&backend, &"bottom".to_variant()));
+        assert_eq!(backend.mode(), DisplayMode::Windowed);
+        assert_eq!(backend.layer(), SmearorLayer::Top);
+        // In-domain values apply.
+        assert!(PresentationProperty::Mode.set(&backend, &"fullscreen".to_variant()));
+        assert!(PresentationProperty::Layer.set(&backend, &"overlay".to_variant()));
+        assert_eq!(backend.mode(), DisplayMode::Fullscreen);
+        assert_eq!(backend.layer(), SmearorLayer::Overlay);
     }
 
     /// `watch`-driven `PropertiesChanged` on a real session bus; skipped

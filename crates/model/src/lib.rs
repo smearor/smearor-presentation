@@ -30,6 +30,8 @@ pub use supported_properties::SupportedProperties;
 
 pub use smearor_commons_layer::AnchorEdge;
 pub use smearor_commons_layer::Anchors;
+pub use smearor_commons_layer::DisplayMode;
 pub use smearor_commons_layer::ExclusiveZone;
 pub use smearor_commons_layer::KeyboardInteractivity;
 pub use smearor_commons_layer::Margins;
+pub use smearor_commons_layer::SmearorLayer;

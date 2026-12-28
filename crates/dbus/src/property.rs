@@ -201,9 +201,11 @@ impl PresentationProperty {
 
     /// Applies a `org.freedesktop.DBus.Properties.Set` call to
     /// `backend`; `false` when the property is read-only
-    /// (`IsLayer`/`Namespace`), the backend does not declare it, or
-    /// the variant does not match the declared type (gio reports
-    /// `InvalidArgs` to the caller).
+    /// (`IsLayer`/`Namespace`, the `Supported*` meta-information), the
+    /// backend does not declare it, the variant does not match the
+    /// declared type, or the value lies outside the declared domain
+    /// (`Mode` outside `supported_modes`, `Layer` outside
+    /// `supported_layers`) - gio reports `InvalidArgs` to the caller.
     pub(crate) fn set(&self, backend: &dyn PresentationBackend, value: &Variant) -> bool {
         if !backend.capabilities().supports_property(self.dbus_name()) {
             return false;
@@ -214,6 +216,9 @@ impl PresentationProperty {
                 let Ok(mode) = DisplayMode::from_str(&v) else {
                     return false;
                 };
+                if !backend.supported_modes().contains(&mode) {
+                    return false;
+                }
                 backend.set_mode(mode);
                 true
             }),
@@ -221,6 +226,9 @@ impl PresentationProperty {
                 let Ok(layer) = SmearorLayer::from_str(&v) else {
                     return false;
                 };
+                if !backend.supported_layers().contains(&layer) {
+                    return false;
+                }
                 backend.set_layer(layer);
                 true
             }),

@@ -128,6 +128,12 @@ pub trait PresentationBackend: Debug {
     /// the typed `PspecName` of every changed property. The return value
     /// is a drop-guard disconnecting the watch; `None` means the backend
     /// never reports spontaneous changes.
+    ///
+    /// Notify rule: a backend whose *capabilities* or *value domains*
+    /// change fires `supported-properties`, `supported-modes` or
+    /// `supported-layers` (the meta-properties' canonical pspec names).
+    /// A change of the live state fires the property's own name as
+    /// usual - the meta-properties never shadow regular notifies.
     fn watch(&self, callback: WatchCallback) -> Option<Box<dyn FnOnce()>> {
         let _ = callback;
         None
