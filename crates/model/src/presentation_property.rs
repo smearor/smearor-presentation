@@ -1,5 +1,8 @@
 use crate::ExclusiveZone;
 use crate::InvalidPresentationProperty;
+use crate::SupportedLayers;
+use crate::SupportedModes;
+use crate::SupportedProperties;
 use crate::property;
 use serde::Deserialize;
 use serde::Serialize;
@@ -50,6 +53,15 @@ pub enum PresentationProperty {
     KeyboardInteractivity(KeyboardInteractivity),
     /// `OnAllWorkspaces` (b) - the desired all-workspaces pick.
     OnAllWorkspaces(bool),
+    /// `SupportedProperties` (as) - the property names the backend
+    /// declares. Read-only meta-information.
+    SupportedProperties(SupportedProperties),
+    /// `SupportedModes` (as) - the `DisplayMode` wire names the
+    /// backend's `Mode` accepts. Read-only meta-information.
+    SupportedModes(SupportedModes),
+    /// `SupportedLayers` (as) - the `SmearorLayer` wire names the
+    /// backend's `Layer` accepts. Read-only meta-information.
+    SupportedLayers(SupportedLayers),
 }
 
 impl DBusProperty for PresentationProperty {
@@ -67,6 +79,9 @@ impl DBusProperty for PresentationProperty {
             Self::Margins(_) => property::MARGINS,
             Self::KeyboardInteractivity(_) => property::KEYBOARD_INTERACTIVITY,
             Self::OnAllWorkspaces(_) => property::ON_ALL_WORKSPACES,
+            Self::SupportedProperties(_) => property::SUPPORTED_PROPERTIES,
+            Self::SupportedModes(_) => property::SUPPORTED_MODES,
+            Self::SupportedLayers(_) => property::SUPPORTED_LAYERS,
         }
     }
 
@@ -93,6 +108,9 @@ impl DBusProperty for PresentationProperty {
                 .map(Self::KeyboardInteractivity)
                 .map_err(|_| invalid(property::KEYBOARD_INTERACTIVITY)),
             property::ON_ALL_WORKSPACES => parse_flag(value).map(Self::OnAllWorkspaces).ok_or_else(|| invalid(property::ON_ALL_WORKSPACES)),
+            property::SUPPORTED_PROPERTIES => Ok(Self::SupportedProperties(value.parse().unwrap_or_default())),
+            property::SUPPORTED_MODES => Ok(Self::SupportedModes(value.parse().unwrap_or_default())),
+            property::SUPPORTED_LAYERS => Ok(Self::SupportedLayers(value.parse().unwrap_or_default())),
             _ => Err(InvalidPresentationProperty::UnknownName(property_name.as_str().to_string())),
         }
     }
@@ -110,7 +128,7 @@ impl PresentationProperty {
             | Self::Margins(_)
             | Self::KeyboardInteractivity(_)
             | Self::OnAllWorkspaces(_) => true,
-            Self::IsLayer(_) | Self::Namespace(_) => false,
+            Self::IsLayer(_) | Self::Namespace(_) | Self::SupportedProperties(_) | Self::SupportedModes(_) | Self::SupportedLayers(_) => false,
         }
     }
 }
@@ -129,6 +147,9 @@ impl Display for PresentationProperty {
             Self::Margins(margins) => margins.fmt(f),
             Self::KeyboardInteractivity(mode) => mode.fmt(f),
             Self::OnAllWorkspaces(on_all_workspaces) => on_all_workspaces.fmt(f),
+            Self::SupportedProperties(names) => names.fmt(f),
+            Self::SupportedModes(modes) => modes.fmt(f),
+            Self::SupportedLayers(layers) => layers.fmt(f),
         }
     }
 }
@@ -151,6 +172,9 @@ impl DBusVariantProperty for PresentationProperty {
             property::MARGINS => Self::Margins(Margins::try_from(value).ok()?),
             property::KEYBOARD_INTERACTIVITY => Self::KeyboardInteractivity(value.parsed()?),
             property::ON_ALL_WORKSPACES => Self::OnAllWorkspaces(value.flag()?),
+            property::SUPPORTED_PROPERTIES => Self::SupportedProperties(SupportedProperties::try_from(value).ok()?),
+            property::SUPPORTED_MODES => Self::SupportedModes(SupportedModes::try_from(value).ok()?),
+            property::SUPPORTED_LAYERS => Self::SupportedLayers(SupportedLayers::try_from(value).ok()?),
             _ => return None,
         })
     }

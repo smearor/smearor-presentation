@@ -50,6 +50,15 @@
     <method name="GetOnAllWorkspaces">
       <arg name="value" type="b" direction="out"/>
     </method>
+    <method name="GetSupportedProperties">
+      <arg name="value" type="as" direction="out"/>
+    </method>
+    <method name="GetSupportedModes">
+      <arg name="value" type="as" direction="out"/>
+    </method>
+    <method name="GetSupportedLayers">
+      <arg name="value" type="as" direction="out"/>
+    </method>
     <property name="Mode" type="s" access="readwrite">
       <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
       <annotation name="org.gtk.GDBus.DocString"
@@ -94,6 +103,21 @@
       <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
       <annotation name="org.gtk.GDBus.DocString"
         value="The desired all-workspaces pick. On layer surfaces being on all workspaces is inherent (the protocol binds surfaces to outputs, not workspaces); on toplevels no portable apply path exists - the pick persists as desired state for the next launch."/>
+    </property>
+    <property name="SupportedProperties" type="as" access="read">
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
+      <annotation name="org.gtk.GDBus.DocString"
+        value="The io.smearor.Presentation1 property names this backend declares - the capabilities listing; read-only meta-information."/>
+    </property>
+    <property name="SupportedModes" type="as" access="read">
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
+      <annotation name="org.gtk.GDBus.DocString"
+        value="The DisplayMode wire names this backend's Mode accepts ('windowed', 'fullscreen', 'layer'); read-only meta-information."/>
+    </property>
+    <property name="SupportedLayers" type="as" access="read">
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
+      <annotation name="org.gtk.GDBus.DocString"
+        value="The SmearorLayer wire names this backend's Layer accepts ('background', 'bottom', 'top', 'overlay'); read-only meta-information."/>
     </property>
   </interface>
 </node>

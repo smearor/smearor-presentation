@@ -52,6 +52,15 @@ pub(crate) enum PresentationProperty {
     /// `OnAllWorkspaces` (b, readwrite) - the desired all-workspaces
     /// pick.
     OnAllWorkspaces,
+    /// `SupportedProperties` (as, read) - the property names the
+    /// backend declares.
+    SupportedProperties,
+    /// `SupportedModes` (as, read) - the `DisplayMode` wire names the
+    /// backend's `Mode` accepts.
+    SupportedModes,
+    /// `SupportedLayers` (as, read) - the `SmearorLayer` wire names
+    /// the backend's `Layer` accepts.
+    SupportedLayers,
 }
 
 impl PresentationProperty {
@@ -67,6 +76,9 @@ impl PresentationProperty {
         Self::Margins,
         Self::KeyboardInteractivity,
         Self::OnAllWorkspaces,
+        Self::SupportedProperties,
+        Self::SupportedModes,
+        Self::SupportedLayers,
     ];
 
     /// The D-Bus property name declared in the interface XML.
@@ -81,14 +93,20 @@ impl PresentationProperty {
             Self::Margins => property::MARGINS,
             Self::KeyboardInteractivity => property::KEYBOARD_INTERACTIVITY,
             Self::OnAllWorkspaces => property::ON_ALL_WORKSPACES,
+            Self::SupportedProperties => property::SUPPORTED_PROPERTIES,
+            Self::SupportedModes => property::SUPPORTED_MODES,
+            Self::SupportedLayers => property::SUPPORTED_LAYERS,
         }
     }
 
     /// Whether `Properties.Set`/`SetX`/`IO_SMEAROR_PRESENTATION_*`
     /// injection may write the property - `false` only for the
-    /// read-only live-state properties.
+    /// read-only live-state and meta-information properties.
     pub(crate) fn is_writable(&self) -> bool {
-        !matches!(self, Self::IsLayer | Self::Namespace)
+        !matches!(
+            self,
+            Self::IsLayer | Self::Namespace | Self::SupportedProperties | Self::SupportedModes | Self::SupportedLayers
+        )
     }
 
     /// The GObject property name emitted by `notify` -
@@ -105,6 +123,9 @@ impl PresentationProperty {
             Self::Margins => property_name::MARGINS,
             Self::KeyboardInteractivity => property_name::KEYBOARD_INTERACTIVITY,
             Self::OnAllWorkspaces => property_name::ON_ALL_WORKSPACES,
+            Self::SupportedProperties => property_name::SUPPORTED_PROPERTIES,
+            Self::SupportedModes => property_name::SUPPORTED_MODES,
+            Self::SupportedLayers => property_name::SUPPORTED_LAYERS,
         }
     }
 
@@ -120,7 +141,7 @@ impl PresentationProperty {
             Self::Margins => env::IO_SMEAROR_PRESENTATION_MARGINS,
             Self::KeyboardInteractivity => env::IO_SMEAROR_PRESENTATION_KEYBOARD_INTERACTIVITY,
             Self::OnAllWorkspaces => env::IO_SMEAROR_PRESENTATION_ON_ALL_WORKSPACES,
-            Self::IsLayer | Self::Namespace => "",
+            Self::IsLayer | Self::Namespace | Self::SupportedProperties | Self::SupportedModes | Self::SupportedLayers => "",
         }
     }
 
@@ -134,7 +155,7 @@ impl PresentationProperty {
             Self::Mode => DisplayMode::from_str(raw).ok()?.wire_name().to_variant(),
             Self::Layer => SmearorLayer::from_str(raw).ok()?.wire_name().to_variant(),
             Self::ExclusiveZone => raw.parse::<i32>().ok()?.to_variant(),
-            Self::IsLayer | Self::Namespace => return None,
+            Self::IsLayer | Self::Namespace | Self::SupportedProperties | Self::SupportedModes | Self::SupportedLayers => return None,
             Self::Anchors => anchors_wire_names(&Anchors::from_str(raw).ok()?).to_variant(),
             Self::Margins => margins_wire_map(&Margins::from_str(raw).ok()?).to_variant(),
             Self::KeyboardInteractivity => KeyboardInteractivity::from_str(raw).ok()?.wire_name().to_variant(),
@@ -157,6 +178,24 @@ impl PresentationProperty {
             Self::Margins => margins_wire_map(&backend.margins()).to_variant(),
             Self::KeyboardInteractivity => backend.keyboard_interactivity().wire_name().to_variant(),
             Self::OnAllWorkspaces => backend.on_all_workspaces().to_variant(),
+            Self::SupportedProperties => backend
+                .capabilities()
+                .supported_properties()
+                .map(|name| name.as_str().to_string())
+                .collect::<Vec<_>>()
+                .to_variant(),
+            Self::SupportedModes => backend
+                .supported_modes()
+                .iter()
+                .map(|mode| mode.wire_name().to_string())
+                .collect::<Vec<_>>()
+                .to_variant(),
+            Self::SupportedLayers => backend
+                .supported_layers()
+                .iter()
+                .map(|layer| layer.wire_name().to_string())
+                .collect::<Vec<_>>()
+                .to_variant(),
         }
     }
 
@@ -170,7 +209,7 @@ impl PresentationProperty {
             return false;
         }
         match self {
-            Self::IsLayer | Self::Namespace => false,
+            Self::IsLayer | Self::Namespace | Self::SupportedProperties | Self::SupportedModes | Self::SupportedLayers => false,
             Self::Mode => value.get::<String>().is_some_and(|v| {
                 let Ok(mode) = DisplayMode::from_str(&v) else {
                     return false;

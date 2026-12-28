@@ -56,7 +56,12 @@ impl FromStr for PresentationMethod {
 
     fn from_str(name: &str) -> Result<Self, Self::Err> {
         name.strip_prefix("Set")
-            .and_then(|property| PresentationProperty::from_str(property).ok().map(Self::Set))
+            .and_then(|property| {
+                PresentationProperty::from_str(property)
+                    .ok()
+                    .filter(PresentationProperty::is_writable)
+                    .map(Self::Set)
+            })
             .or_else(|| {
                 name.strip_prefix("Get")
                     .and_then(|property| PresentationProperty::from_str(property).ok().map(Self::Get))

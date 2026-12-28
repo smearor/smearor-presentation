@@ -15,12 +15,18 @@ mod presentation_config;
 mod presentation_property;
 mod presentation_report;
 pub mod property;
+mod supported_layers;
+mod supported_modes;
+mod supported_properties;
 
 pub use invalid_presentation_property::InvalidPresentationProperty;
 pub use presentation_capabilities::PresentationCapabilities;
 pub use presentation_config::PresentationConfig;
 pub use presentation_property::PresentationProperty;
 pub use presentation_report::PresentationReport;
+pub use supported_layers::SupportedLayers;
+pub use supported_modes::SupportedModes;
+pub use supported_properties::SupportedProperties;
 
 pub use smearor_commons_layer::AnchorEdge;
 pub use smearor_commons_layer::Anchors;

@@ -1,6 +1,8 @@
 use crate::PresentationProperty;
 use serde::Deserialize;
 use serde::Serialize;
+use smearor_commons_layer::DisplayMode;
+use smearor_commons_layer::SmearorLayer;
 
 /// The read-only live mirror of `io.smearor.Presentation1` - filled
 /// from `GetAll`/`Report*`/`PropertiesChanged` so consumers see the
@@ -21,6 +23,18 @@ pub struct PresentationReport {
     /// `Namespace` - the layer-shell namespace; empty on toplevel
     /// surfaces.
     pub namespace: Option<String>,
+
+    /// `SupportedProperties` - the `io.smearor.Presentation1`
+    /// properties the backend declares; empty until reported.
+    pub supported_properties: Vec<String>,
+
+    /// `SupportedModes` - the `DisplayMode`s the backend's `Mode`
+    /// accepts; empty until reported.
+    pub supported_modes: Vec<DisplayMode>,
+
+    /// `SupportedLayers` - the `SmearorLayer`s the backend's `Layer`
+    /// accepts; empty until reported.
+    pub supported_layers: Vec<SmearorLayer>,
 }
 
 impl PresentationReport {
@@ -32,6 +46,9 @@ impl PresentationReport {
         match property {
             PresentationProperty::IsLayer(is_layer) => self.is_layer = Some(is_layer),
             PresentationProperty::Namespace(namespace) => self.namespace = Some(namespace),
+            PresentationProperty::SupportedProperties(names) => self.supported_properties = names.into_vec(),
+            PresentationProperty::SupportedModes(modes) => self.supported_modes = modes.into_vec(),
+            PresentationProperty::SupportedLayers(layers) => self.supported_layers = layers.into_vec(),
             PresentationProperty::Mode(_)
             | PresentationProperty::Layer(_)
             | PresentationProperty::ExclusiveZone(_)

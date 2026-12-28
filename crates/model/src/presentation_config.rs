@@ -95,7 +95,11 @@ impl PresentationConfig {
             PresentationProperty::Margins(margins) => self.margins = Some(margins),
             PresentationProperty::KeyboardInteractivity(mode) => self.keyboard_interactivity = Some(mode),
             PresentationProperty::OnAllWorkspaces(on_all_workspaces) => self.on_all_workspaces = Some(on_all_workspaces),
-            PresentationProperty::IsLayer(_) | PresentationProperty::Namespace(_) => {}
+            PresentationProperty::IsLayer(_)
+            | PresentationProperty::Namespace(_)
+            | PresentationProperty::SupportedProperties(_)
+            | PresentationProperty::SupportedModes(_)
+            | PresentationProperty::SupportedLayers(_) => {}
         }
     }
 }

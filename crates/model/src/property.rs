@@ -56,3 +56,17 @@ pub const ON_ALL_WORKSPACES: DBusPropertyName<'static> = DBusPropertyName::new("
 /// exclusive zone (the window-size reservation layer-shell enables
 /// with `auto_exclusive_zone_enable`).
 pub const EXCLUSIVE_ZONE_AUTO: ExclusiveZone = ExclusiveZone::Auto;
+
+/// `SupportedProperties` (as, read) - the property names the backend
+/// declares. Read-only meta-information: no
+/// `IO_SMEAROR_PRESENTATION_*` variable exists.
+pub const SUPPORTED_PROPERTIES: DBusPropertyName<'static> = DBusPropertyName::new("SupportedProperties");
+
+/// `SupportedModes` (as, read) - the [`smearor_commons_layer::DisplayMode`]
+/// wire names the backend's `Mode` accepts.
+pub const SUPPORTED_MODES: DBusPropertyName<'static> = DBusPropertyName::new("SupportedModes");
+
+/// `SupportedLayers` (as, read) - the
+/// [`smearor_commons_layer::SmearorLayer`] wire names the backend's
+/// `Layer` accepts.
+pub const SUPPORTED_LAYERS: DBusPropertyName<'static> = DBusPropertyName::new("SupportedLayers");

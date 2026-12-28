@@ -59,7 +59,13 @@ impl PresentationCapabilities {
 impl ContractCapabilities for PresentationCapabilities {
     const ALL: Self = PresentationCapabilities::ALL;
     const PROPERTY_FLAGS: &'static [(Self, DBusPropertyName<'static>)] = &PresentationCapabilities::PROPERTY_FLAGS;
-    const ALWAYS_DECLARED: &'static [DBusPropertyName<'static>] = &[property::IS_LAYER, property::NAMESPACE];
+    const ALWAYS_DECLARED: &'static [DBusPropertyName<'static>] = &[
+        property::IS_LAYER,
+        property::NAMESPACE,
+        property::SUPPORTED_PROPERTIES,
+        property::SUPPORTED_MODES,
+        property::SUPPORTED_LAYERS,
+    ];
 
     fn from_bits(bits: u64) -> Self {
         Self(bits as u8)
@@ -91,6 +97,9 @@ mod tests {
                 property::ON_ALL_WORKSPACES,
                 property::IS_LAYER,
                 property::NAMESPACE,
+                property::SUPPORTED_PROPERTIES,
+                property::SUPPORTED_MODES,
+                property::SUPPORTED_LAYERS,
             ]
         );
     }

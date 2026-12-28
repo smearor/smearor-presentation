@@ -24,3 +24,15 @@ pub const MARGINS: PspecName<'static> = PspecName::new("margins");
 pub const KEYBOARD_INTERACTIVITY: PspecName<'static> = PspecName::new("keyboard-interactivity");
 /// `on-all-workspaces` - the desired all-workspaces pick.
 pub const ON_ALL_WORKSPACES: PspecName<'static> = PspecName::new("on-all-workspaces");
+
+/// `supported-properties` - the canonical notify name the
+/// `io.smearor.Presentation1` contract maps `SupportedProperties`
+/// onto. There is no real pspec (the declaration is static per
+/// backend), so `watch` never sees it.
+pub const SUPPORTED_PROPERTIES: PspecName<'static> = PspecName::new("supported-properties");
+/// `supported-modes` - the canonical notify name for
+/// `SupportedModes`. No real pspec; `watch` never sees it.
+pub const SUPPORTED_MODES: PspecName<'static> = PspecName::new("supported-modes");
+/// `supported-layers` - the canonical notify name for
+/// `SupportedLayers`. No real pspec; `watch` never sees it.
+pub const SUPPORTED_LAYERS: PspecName<'static> = PspecName::new("supported-layers");

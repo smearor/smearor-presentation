@@ -153,7 +153,10 @@ mod tests {
     use glib::Variant;
     use glib::prelude::*;
     use gtk4::gio;
-    use gtk4::gio::{bus_get_sync, DBusNodeInfo, BusType, Cancellable};
+    use gtk4::gio::BusType;
+    use gtk4::gio::Cancellable;
+    use gtk4::gio::DBusNodeInfo;
+    use gtk4::gio::bus_get_sync;
     use smearor_commons_contract::ContractCapabilities;
     use smearor_commons_contract::PspecName;
     use smearor_commons_contract::well_known::PROPERTIES_INTERFACE;
