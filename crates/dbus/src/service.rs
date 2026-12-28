@@ -141,3 +141,201 @@ impl Drop for PresentationService {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::PresentationProperty;
+    use crate::backend_source::BackendSource;
+    use crate::names::INTERFACE_NAME;
+    use crate::names::INTERFACE_XML;
+    use crate::names::OBJECT_PATH;
+    use glib::MainContext;
+    use glib::Variant;
+    use glib::prelude::*;
+    use gtk4::gio;
+    use gtk4::gio::{bus_get_sync, DBusNodeInfo, BusType, Cancellable};
+    use smearor_commons_contract::ContractCapabilities;
+    use smearor_commons_contract::PspecName;
+    use smearor_commons_contract::well_known::PROPERTIES_INTERFACE;
+    use smearor_commons_contract::well_known::SIGNAL_PROPERTIES_CHANGED;
+    use smearor_commons_daemon::glib_forward::ContractSource;
+    use smearor_commons_daemon::glib_forward::SignalForwarding;
+    use smearor_presentation::PresentationBackend;
+    use smearor_presentation::WatchCallback;
+    use smearor_presentation::property_name;
+    use smearor_presentation_model::ExclusiveZone;
+    use smearor_presentation_model::PresentationCapabilities;
+    use std::cell::Cell;
+    use std::cell::RefCell;
+    use std::collections::HashMap;
+    use std::rc::Rc;
+    use std::time::Duration;
+    use std::time::Instant;
+
+    /// A minimal `PresentationBackend`: one writable property
+    /// (`ExclusiveZone`, backed by a cell), fixed read-only live
+    /// state, `caps = EXCLUSIVE_ZONE` and a captured `watch` callback
+    /// the test fires manually.
+    struct MockBackend {
+        /// Current `ExclusiveZone` value -
+        /// `exclusive_zone`/`set_exclusive_zone` round-trips it.
+        exclusive_zone: Cell<ExclusiveZone>,
+        /// The callback `watch` was armed with, if any.
+        watch_cb: RefCell<Option<WatchCallback>>,
+    }
+
+    impl std::fmt::Debug for MockBackend {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            f.debug_struct("MockBackend").field("exclusive_zone", &self.exclusive_zone).finish()
+        }
+    }
+
+    impl Default for MockBackend {
+        fn default() -> Self {
+            Self {
+                exclusive_zone: Cell::new(ExclusiveZone::DontCare),
+                watch_cb: RefCell::new(None),
+            }
+        }
+    }
+
+    impl MockBackend {
+        /// Invokes the armed `watch` callback, as a backend would on a
+        /// property change.
+        fn fire(&self, name: PspecName<'static>) {
+            if let Some(callback) = self.watch_cb.borrow().as_ref() {
+                callback(name);
+            }
+        }
+    }
+
+    impl PresentationBackend for MockBackend {
+        fn exclusive_zone(&self) -> ExclusiveZone {
+            self.exclusive_zone.get()
+        }
+
+        fn set_exclusive_zone(&self, zone: ExclusiveZone) {
+            self.exclusive_zone.set(zone);
+        }
+
+        fn is_layer(&self) -> bool {
+            true
+        }
+
+        fn namespace(&self) -> String {
+            "mock".to_string()
+        }
+
+        fn capabilities(&self) -> PresentationCapabilities {
+            PresentationCapabilities::EXCLUSIVE_ZONE
+        }
+
+        fn watch(&self, callback: WatchCallback) -> Option<Box<dyn FnOnce()>> {
+            self.watch_cb.replace(Some(callback));
+            None
+        }
+    }
+
+    #[test]
+    fn minimal_backend_filters_interface_xml() {
+        let xml = PresentationCapabilities::EXCLUSIVE_ZONE.interface_xml(INTERFACE_XML);
+        let node = DBusNodeInfo::for_xml(&xml).expect("filtered XML must parse");
+        let interface = node.lookup_interface(INTERFACE_NAME).expect("io.smearor.Presentation1 must exist");
+        assert!(interface.lookup_property("ExclusiveZone").is_some());
+        assert!(interface.lookup_method("SetExclusiveZone").is_some());
+        assert!(interface.lookup_method("GetExclusiveZone").is_some());
+        // Always-declared, independent of the flags.
+        assert!(interface.lookup_property("IsLayer").is_some());
+        assert!(interface.lookup_property("Namespace").is_some());
+        assert!(interface.lookup_method("GetIsLayer").is_some());
+        assert!(interface.lookup_method("GetNamespace").is_some());
+        for dropped in ["Mode", "Layer", "Anchors", "Margins", "KeyboardInteractivity", "OnAllWorkspaces"] {
+            assert!(interface.lookup_property(dropped).is_none(), "{dropped} should be filtered");
+            assert!(interface.lookup_method(&format!("Set{dropped}")).is_none());
+            assert!(interface.lookup_method(&format!("Get{dropped}")).is_none());
+        }
+    }
+
+    #[test]
+    fn unsupported_and_readonly_property_set_is_rejected() {
+        let backend = MockBackend::default();
+        // `Mode` is not declared by an EXCLUSIVE_ZONE backend.
+        assert!(!PresentationProperty::Mode.set(&backend, &"layer".to_variant()));
+        // `IsLayer` is declared but read-only.
+        assert!(!PresentationProperty::IsLayer.set(&backend, &false.to_variant()));
+        // A declared, writable property round-trips.
+        assert!(PresentationProperty::ExclusiveZone.set(&backend, &24.to_variant()));
+        assert_eq!(backend.exclusive_zone().as_i32(), 24);
+    }
+
+    /// `interface_xml(ALL)` returns the canonical document unchanged -
+    /// the fast path every full-capability backend takes.
+    #[test]
+    fn all_capabilities_return_the_canonical_xml() {
+        let xml = PresentationCapabilities::ALL.interface_xml(INTERFACE_XML);
+        assert!(matches!(xml, std::borrow::Cow::Borrowed(_)));
+        assert_eq!(xml.as_ref(), INTERFACE_XML);
+    }
+
+    /// `SetExclusiveZone` runs through `ExclusiveZone::try_from` -
+    /// values outside the domain (`-3`) are rejected with
+    /// `InvalidArgs` instead of being stored silently.
+    #[test]
+    fn exclusive_zone_set_rejects_out_of_domain_values() {
+        let backend = MockBackend::default();
+        assert!(!PresentationProperty::ExclusiveZone.set(&backend, &(-3).to_variant()));
+        assert_eq!(backend.exclusive_zone(), ExclusiveZone::DontCare);
+        // The domain's negative sentinel (`-1` = DontCare) is valid.
+        assert!(PresentationProperty::ExclusiveZone.set(&backend, &(-1).to_variant()));
+        assert_eq!(backend.exclusive_zone(), ExclusiveZone::DontCare);
+    }
+
+    /// `watch`-driven `PropertiesChanged` on a real session bus; skipped
+    /// when no bus is reachable (CI, sandboxes).
+    #[test]
+    fn backend_watch_emits_properties_changed() {
+        let Ok(connection) = bus_get_sync(BusType::Session, None::<&Cancellable>) else {
+            return;
+        };
+        let mock = Rc::new(MockBackend::default());
+        let backend: Rc<dyn PresentationBackend> = mock.clone();
+        mock.set_exclusive_zone(ExclusiveZone::try_from(24).expect("24 is a valid exclusive zone"));
+
+        let mut forwarding = SignalForwarding::new(&connection, BackendSource::new(&backend));
+        forwarding.watch_fn(|notify| backend.watch(notify), |_| true);
+
+        let seen = Rc::new(Cell::new(false));
+        let check = seen.clone();
+        let _subscription = connection.subscribe_to_signal(
+            None::<&str>,
+            Some(PROPERTIES_INTERFACE),
+            Some(SIGNAL_PROPERTIES_CHANGED),
+            Some(OBJECT_PATH),
+            None,
+            gio::DBusSignalFlags::NONE,
+            move |signal| {
+                let Some((_interface, changed, _invalidated)) = signal.parameters.get::<(String, HashMap<String, Variant>, Vec<String>)>() else {
+                    return;
+                };
+                check.set(changed.contains_key("ExclusiveZone"));
+            },
+        );
+
+        mock.fire(property_name::EXCLUSIVE_ZONE);
+
+        // The 200 ms settle window plus the bus round-trip: poll the
+        // default main context until the signal lands.
+        let deadline = Instant::now() + Duration::from_secs(2);
+        while Instant::now() < deadline && !seen.get() {
+            MainContext::default().iteration(false);
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        assert!(seen.get(), "PropertiesChanged with ExclusiveZone was not emitted");
+        assert_eq!(
+            BackendSource::new(&backend)
+                .variant_of(&PresentationProperty::ExclusiveZone)
+                .and_then(|v| v.get::<i32>()),
+            Some(24)
+        );
+    }
+}
