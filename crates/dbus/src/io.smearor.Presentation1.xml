@@ -26,6 +26,30 @@
     <method name="GetNamespace">
       <arg name="value" type="s" direction="out"/>
     </method>
+    <method name="SetAnchors">
+      <arg name="value" type="as" direction="in"/>
+    </method>
+    <method name="GetAnchors">
+      <arg name="value" type="as" direction="out"/>
+    </method>
+    <method name="SetMargins">
+      <arg name="value" type="a{si}" direction="in"/>
+    </method>
+    <method name="GetMargins">
+      <arg name="value" type="a{si}" direction="out"/>
+    </method>
+    <method name="SetKeyboardInteractivity">
+      <arg name="value" type="s" direction="in"/>
+    </method>
+    <method name="GetKeyboardInteractivity">
+      <arg name="value" type="s" direction="out"/>
+    </method>
+    <method name="SetOnAllWorkspaces">
+      <arg name="value" type="b" direction="in"/>
+    </method>
+    <method name="GetOnAllWorkspaces">
+      <arg name="value" type="b" direction="out"/>
+    </method>
     <property name="Mode" type="s" access="readwrite">
       <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
       <annotation name="org.gtk.GDBus.DocString"
@@ -50,6 +74,26 @@
       <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
       <annotation name="org.gtk.GDBus.DocString"
         value="The layer-shell namespace the surface was created with; empty on toplevel surfaces."/>
+    </property>
+    <property name="Anchors" type="as" access="readwrite">
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
+      <annotation name="org.gtk.GDBus.DocString"
+        value="The edges the layer surface docks to: a subset of 'top', 'bottom', 'left', 'right'. Setting replaces the whole set; the empty set leaves the surface free-floating. Applies immediately on layer surfaces."/>
+    </property>
+    <property name="Margins" type="a{si}" access="readwrite">
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
+      <annotation name="org.gtk.GDBus.DocString"
+        value="Per-edge pixel margins of the layer surface, keyed by edge wire name ('top', 'bottom', 'left', 'right'); edges absent from the map keep a 0 margin. Setting replaces the whole map. Applies immediately on layer surfaces."/>
+    </property>
+    <property name="KeyboardInteractivity" type="s" access="readwrite">
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
+      <annotation name="org.gtk.GDBus.DocString"
+        value="Whether and how the layer surface takes keyboard focus: 'none', 'exclusive' or 'on-demand'. Applies immediately on layer surfaces."/>
+    </property>
+    <property name="OnAllWorkspaces" type="b" access="readwrite">
+      <annotation name="org.freedesktop.DBus.Property.EmitsChangedSignal" value="true"/>
+      <annotation name="org.gtk.GDBus.DocString"
+        value="The desired all-workspaces pick. On layer surfaces being on all workspaces is inherent (the protocol binds surfaces to outputs, not workspaces); on toplevels no portable apply path exists - the pick persists as desired state for the next launch."/>
     </property>
   </interface>
 </node>

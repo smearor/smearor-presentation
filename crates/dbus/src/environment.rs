@@ -1,5 +1,5 @@
 use crate::property::PresentationProperty;
-use smearor_presentation::SmearorPresentation;
+use smearor_presentation::PresentationBackend;
 use std::env;
 use tracing::warn;
 
@@ -10,11 +10,15 @@ use tracing::warn;
 /// the property's D-Bus name in `SCREAMING_SNAKE_CASE` below
 /// [`ENV_PREFIX`](crate::names::ENV_PREFIX):
 ///
-/// | Variable                                  | Format                                        |
-/// |-------------------------------------------|-----------------------------------------------|
-/// | `IO_SMEAROR_PRESENTATION_MODE`            | `windowed`/`fullscreen`/`layer`               |
-/// | `IO_SMEAROR_PRESENTATION_LAYER`           | `background`/`bottom`/`top`/`overlay`         |
-/// | `IO_SMEAROR_PRESENTATION_EXCLUSIVE_ZONE`  | `i32` pixels; `-1` dont-care, `-2` auto       |
+/// | Variable                                          | Format                                        |
+/// |---------------------------------------------------|-----------------------------------------------|
+/// | `IO_SMEAROR_PRESENTATION_MODE`                    | `windowed`/`fullscreen`/`layer`               |
+/// | `IO_SMEAROR_PRESENTATION_LAYER`                   | `background`/`bottom`/`top`/`overlay`         |
+/// | `IO_SMEAROR_PRESENTATION_EXCLUSIVE_ZONE`          | `i32` pixels; `-1` dont-care, `-2` auto       |
+/// | `IO_SMEAROR_PRESENTATION_ANCHORS`                 | `top;bottom;left`; empty = free-floating      |
+/// | `IO_SMEAROR_PRESENTATION_MARGINS`                 | `top=12;left=0`                               |
+/// | `IO_SMEAROR_PRESENTATION_KEYBOARD_INTERACTIVITY`  | `none`/`exclusive`/`on-demand`                |
+/// | `IO_SMEAROR_PRESENTATION_ON_ALL_WORKSPACES`       | `true`/`1`/`on`, `false`/`0`/`off`            |
 pub struct EnvironmentOverrides {
     /// Collected `(property, raw value)` pairs, in
     /// `PresentationProperty::ALL` order - absent variables stay
@@ -33,7 +37,8 @@ impl EnvironmentOverrides {
     fn from_lookup(lookup: impl Fn(&'static str) -> Option<String>) -> Self {
         let values = PresentationProperty::ALL
             .iter()
-            .filter_map(|property| property.env_name().and_then(|name| lookup(name).map(|raw| (*property, raw))))
+            .filter(|property| property.is_writable())
+            .filter_map(|property| lookup(property.env_name()).map(|raw| (*property, raw)))
             .collect();
         Self { values }
     }
@@ -43,16 +48,16 @@ impl EnvironmentOverrides {
         self.values.is_empty()
     }
 
-    /// Applies every collected value to `control` through the
+    /// Applies every collected value to `backend` through the
     /// property's setter - the same path a D-Bus `Properties.Set`
     /// takes. Unparsable values are dropped with a warning.
-    pub fn apply(&self, control: &SmearorPresentation) {
+    pub fn apply(&self, backend: &dyn PresentationBackend) {
         for (property, raw) in &self.values {
             let Some(variant) = property.parse_env(raw) else {
                 warn!(property = property.dbus_name().as_str(), value = raw, "ignoring unparsable presentation env override");
                 continue;
             };
-            property.set(control, &variant);
+            property.set(backend, &variant);
         }
     }
 }
@@ -87,24 +92,30 @@ mod tests {
             ("IO_SMEAROR_PRESENTATION_MODE", "LAYER"),
             ("IO_SMEAROR_PRESENTATION_LAYER", "Overlay"),
             ("IO_SMEAROR_PRESENTATION_EXCLUSIVE_ZONE", "-2"),
+            ("IO_SMEAROR_PRESENTATION_ANCHORS", "Top;Left"),
+            ("IO_SMEAROR_PRESENTATION_ANCHORS", ""),
+            ("IO_SMEAROR_PRESENTATION_MARGINS", "top=12;left=0"),
+            ("IO_SMEAROR_PRESENTATION_KEYBOARD_INTERACTIVITY", "On-Demand"),
+            ("IO_SMEAROR_PRESENTATION_ON_ALL_WORKSPACES", "1"),
         ];
         for (env_name, raw) in samples {
             let property = PresentationProperty::ALL
                 .iter()
-                .find(|property| property.env_name() == Some(env_name))
+                .find(|property| property.env_name() == *env_name)
                 .unwrap_or_else(|| panic!("no property for {env_name}"));
             assert!(property.parse_env(raw).is_some(), "{env_name}={raw} failed to parse");
         }
         assert!(PresentationProperty::Mode.parse_env("tiled").is_none());
         assert!(PresentationProperty::ExclusiveZone.parse_env("far").is_none());
+        assert!(PresentationProperty::Anchors.parse_env("corner").is_none());
+        assert!(PresentationProperty::Margins.parse_env("top=far").is_none());
+        assert!(PresentationProperty::OnAllWorkspaces.parse_env("maybe").is_none());
     }
 
     #[test]
     fn env_names_share_the_prefix() {
-        for property in PresentationProperty::ALL {
-            if let Some(name) = property.env_name() {
-                assert!(name.starts_with(ENV_PREFIX));
-            }
+        for property in PresentationProperty::ALL.iter().filter(|property| property.is_writable()) {
+            assert!(property.env_name().starts_with(ENV_PREFIX));
         }
     }
 }

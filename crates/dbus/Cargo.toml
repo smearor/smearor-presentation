@@ -18,6 +18,7 @@ glib.workspace = true
 gtk4.workspace = true
 smearor-commons-contract = { workspace = true, features = ["glib"] }
 smearor-commons-daemon = { workspace = true, features = ["glib"] }
+smearor-commons-geometry.workspace = true
 smearor-commons-layer.workspace = true
 smearor-presentation-model.workspace = true
 smearor-presentation.workspace = true

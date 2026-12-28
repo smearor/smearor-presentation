@@ -3,7 +3,7 @@ use crate::unknown_method::UnknownMethod;
 use glib::Variant;
 use gtk4::gio::DBusMethodInvocation;
 use smearor_commons_contract::well_known::ERROR_INVALID_ARGS;
-use smearor_presentation::SmearorPresentation;
+use smearor_presentation::PresentationBackend;
 use std::str::FromStr;
 
 /// A method declared by `io.smearor.Presentation1` (see
@@ -20,14 +20,14 @@ pub(crate) enum PresentationMethod {
 }
 
 impl PresentationMethod {
-    /// Dispatches the call against `control` and replies on
-    /// `invocation`. Parameter mismatches and writes to read-only
-    /// properties are answered with
-    /// `org.freedesktop.DBus.Error.InvalidArgs`.
-    pub(crate) fn dispatch(&self, control: &SmearorPresentation, parameters: &Variant, invocation: DBusMethodInvocation) {
+    /// Dispatches the call against `backend` and replies on
+    /// `invocation`. Parameter mismatches, writes to read-only
+    /// properties and writes to properties the backend does not
+    /// declare are answered with `org.freedesktop.DBus.Error.InvalidArgs`.
+    pub(crate) fn dispatch(&self, backend: &dyn PresentationBackend, parameters: &Variant, invocation: DBusMethodInvocation) {
         match self {
             Self::Set(property) => {
-                let valid = property.is_writable() && parameters.n_children() == 1 && property.set(control, &parameters.child_value(0));
+                let valid = property.is_writable() && parameters.n_children() == 1 && property.set(backend, &parameters.child_value(0));
                 if valid {
                     invocation.return_value(None);
                 } else {
@@ -35,7 +35,7 @@ impl PresentationMethod {
                 }
             }
             Self::Get(property) => {
-                let result = Variant::tuple_from_iter([property.variant(control)]);
+                let result = Variant::tuple_from_iter([property.variant(backend)]);
                 invocation.return_value(Some(&result));
             }
         }

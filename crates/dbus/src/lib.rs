@@ -6,6 +6,7 @@
 //! `EnvironmentOverrides` applies the `IO_SMEAROR_PRESENTATION_*`
 //! spawn-time configuration the process manager may inject.
 
+mod backend_source;
 mod environment;
 mod method;
 pub mod names;

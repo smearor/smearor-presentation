@@ -886,6 +886,7 @@ dependencies = [
  "gtk4",
  "smearor-commons-contract",
  "smearor-commons-daemon",
+ "smearor-commons-geometry",
  "smearor-commons-layer",
  "smearor-presentation",
  "smearor-presentation-model",
