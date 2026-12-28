@@ -21,16 +21,16 @@ The contract separates *what the app should look like* from *what the surface
 actually is*:
 
 - **Writable properties** carry desired picks. They apply immediately where
-  the surface kind allows it — `windowed`/`fullscreen` on toplevels, `Layer`
-  and `ExclusiveZone` on layer surfaces — and otherwise persist as desired
+  the surface kind allows it - `windowed`/`fullscreen` on toplevels, `Layer`
+  and `ExclusiveZone` on layer surfaces - and otherwise persist as desired
   state for the next launch. **The surface kind itself never switches at
   runtime**: a `Mode = layer` pick on a toplevel is stored, not applied.
 - **Read-only live state** (`IsLayer`, `Namespace`) reports what the running
-  surface actually is — `Mode` may still ask for `layer` while the surface
+  surface actually is - `Mode` may still ask for `layer` while the surface
   runs windowed.
 - **Read-only meta-information** (`SupportedProperties`, `SupportedModes`,
   `SupportedLayers`) declares which properties and value domains the serving
-  backend honors — see [capabilities](backend.md#capabilities).
+  backend honors - see [capabilities](backend.md#capabilities).
 
 All changes emit `org.freedesktop.DBus.Properties.PropertiesChanged` after a
 200 ms settle window, so a burst of writes collapses into one signal.
@@ -51,11 +51,11 @@ All changes emit `org.freedesktop.DBus.Properties.PropertiesChanged` after a
 | `Margins` | `a{si}` | readwrite | `IO_SMEAROR_PRESENTATION_MARGINS` | Per-edge pixel offsets; absent edges keep `0` |
 | `KeyboardInteractivity` | `s` | readwrite | `IO_SMEAROR_PRESENTATION_KEYBOARD_INTERACTIVITY` | `none`, `exclusive`, `on-demand` |
 | `OnAllWorkspaces` | `b` | readwrite | `IO_SMEAROR_PRESENTATION_ON_ALL_WORKSPACES` | Desired all-workspaces pick |
-| `IsLayer` | `b` | read | — | Live surface is a layer-shell surface |
-| `Namespace` | `s` | read | — | Layer-shell namespace; empty on toplevels |
-| `SupportedProperties` | `as` | read | — | Property names the backend declares |
-| `SupportedModes` | `as` | read | — | `DisplayMode` wire names `Mode` accepts |
-| `SupportedLayers` | `as` | read | — | `SmearorLayer` wire names `Layer` accepts |
+| `IsLayer` | `b` | read | - | Live surface is a layer-shell surface |
+| `Namespace` | `s` | read | - | Layer-shell namespace; empty on toplevels |
+| `SupportedProperties` | `as` | read | - | Property names the backend declares |
+| `SupportedModes` | `as` | read | - | `DisplayMode` wire names `Mode` accepts |
+| `SupportedLayers` | `as` | read | - | `SmearorLayer` wire names `Layer` accepts |
 
 ## Methods
 
@@ -82,7 +82,7 @@ Unknown method names are answered with
 properties, parameter mismatches and values outside the declared domain are
 answered with `org.freedesktop.DBus.Error.InvalidArgs`. The standard
 `org.freedesktop.DBus.Properties` interface works alongside the `Get`/`Set`
-pairs — `GetAll` reports every declared property.
+pairs - `GetAll` reports every declared property.
 
 ## Wire spellings
 

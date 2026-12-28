@@ -50,7 +50,7 @@ impl PresentationBackend for EngineSurface {
 
 Served with `PresentationService::register_backend(&connection, Rc::new(EngineSurface::default()))`,
 its introspection declares `ExclusiveZone` plus the always-present
-`IsLayer`, `Namespace` and `Supported*` properties — nothing else.
+`IsLayer`, `Namespace` and `Supported*` properties - nothing else.
 
 ## A toplevel-only backend with restricted domains
 
@@ -75,7 +75,7 @@ impl PresentationBackend for WindowedBackend {
 }
 ```
 
-`SetMode("layer")` then fails with `InvalidArgs` — the value parses fine but
+`SetMode("layer")` then fails with `InvalidArgs` - the value parses fine but
 lies outside the declared domain.
 
 ## Launching a configured app

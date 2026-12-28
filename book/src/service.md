@@ -10,13 +10,13 @@ it unregisters the object and detaches signal forwarding.
 Three entry points, in increasing convenience:
 
 ```rust
-// Any backend — the generic path:
+// Any backend - the generic path:
 let service = PresentationService::register_backend(&connection, backend);
 
-// The control path — SmearorPresentation declares every property:
+// The control path - SmearorPresentation declares every property:
 let service = PresentationService::register(&connection, &control);
 
-// The GtkApplication/AdwApplication case — uses the app's own connection:
+// The GtkApplication/AdwApplication case - uses the app's own connection:
 let service = PresentationService::register_for_application(&application, &control);
 ```
 
@@ -50,7 +50,7 @@ sequenceDiagram
 Reads (`Get`, `GetAll`, `Properties.Get`) and writes (`Set*`,
 `Properties.Set`) dispatch through the `PresentationMethod` /
 `PresentationProperty` enums onto the backend. Value reads run *live* through
-the trait — `BackendSource` keeps a `Weak` handle, so once the service is
+the trait - `BackendSource` keeps a `Weak` handle, so once the service is
 gone the forwarding goes silent instead of serving a stale cache.
 
 ## Error surface
@@ -59,14 +59,14 @@ gone the forwarding goes silent instead of serving a stale cache.
 |---|---|
 | Unknown method name | `org.freedesktop.DBus.Error.UnknownMethod` |
 | Wrong signature, write to read-only/undeclared property, value outside the declared domain | `org.freedesktop.DBus.Error.InvalidArgs` |
-| Unknown property in a `Properties` call | gio answers on its own — only logged |
+| Unknown property in a `Properties` call | gio answers on its own - only logged |
 
 ## Change forwarding
 
 `SignalForwarding` (from `smearor-commons-daemon`) connects
 `PresentationBackend::watch` to `PropertiesChanged`: every notify the backend
-fires is collected, and after a **200 ms settle window** — rearmed on each
-change — one `PropertiesChanged` carrying the latest values is emitted.
+fires is collected, and after a **200 ms settle window** - rearmed on each
+change - one `PropertiesChanged` carrying the latest values is emitted.
 
 <figure class="diagram">
   <img src="img/debounce.svg" alt="A burst of backend notifies during a resize or apply storm collapses into one PropertiesChanged after the 200 ms settle window">
@@ -74,7 +74,7 @@ change — one `PropertiesChanged` carrying the latest values is emitted.
 </figure>
 
 The mapping from `PspecName` to contract property goes through
-`from_pspec_name` — only names the interface declares are forwarded; foreign
+`from_pspec_name` - only names the interface declares are forwarded; foreign
 pspec names are ignored.
 
 ## Object lifetime
@@ -90,5 +90,5 @@ graph LR
     Svc --> Drop
 ```
 
-The service is `!Send` like the rest of the GTK side — register and drop on
+The service is `!Send` like the rest of the GTK side - register and drop on
 the main context thread.

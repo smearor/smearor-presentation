@@ -37,7 +37,7 @@ After `install`:
 
 `PresentationService::register_for_application` registers
 `io.smearor.Presentation1` at `/io/smearor/Presentation` on the application's
-D-Bus connection — the common `GtkApplication`/`AdwApplication` case:
+D-Bus connection - the common `GtkApplication`/`AdwApplication` case:
 
 ```rust
 use smearor_presentation_dbus::PresentationService;
@@ -45,7 +45,7 @@ use smearor_presentation_dbus::PresentationService;
 let service = PresentationService::register_for_application(&application, &control);
 ```
 
-Keep the returned service alive — dropping it unregisters the object and
+Keep the returned service alive - dropping it unregisters the object and
 detaches signal forwarding. `None` means the application is not registered on
 a bus.
 
@@ -53,7 +53,7 @@ a bus.
 
 When a process manager launched the app with `IO_SMEAROR_PRESENTATION_*`
 variables, `EnvironmentOverrides` applies them through the same setter path a
-D-Bus `Properties.Set` takes — call it **after** `install` so the injected
+D-Bus `Properties.Set` takes - call it **after** `install` so the injected
 configuration wins over the derived desired state:
 
 ```rust

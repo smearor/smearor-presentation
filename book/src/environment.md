@@ -7,7 +7,7 @@ same setter path a D-Bus `Properties.Set` takes.
 
 ## The variables
 
-One variable per writable property — the property's D-Bus name in
+One variable per writable property - the property's D-Bus name in
 `SCREAMING_SNAKE_CASE` below `IO_SMEAROR_PRESENTATION`:
 
 | Variable | Format | Example |
@@ -21,7 +21,7 @@ One variable per writable property — the property's D-Bus name in
 | `IO_SMEAROR_PRESENTATION_ON_ALL_WORKSPACES` | `true`/`1`/`on`, `false`/`0`/`off` | `true` |
 
 All spellings are case-insensitive. The read-only `IsLayer`/`Namespace`/
-`Supported*` properties have no variable — they describe the live surface and
+`Supported*` properties have no variable - they describe the live surface and
 cannot be pre-seeded.
 
 ## The pipeline
@@ -50,7 +50,7 @@ flowchart LR
 
 <figure class="diagram">
   <img src="img/env-injection.svg" alt="Process manager builds PresentationConfig env pairs, injects them at exec, the app collects them with EnvironmentOverrides::from_env and applies them to the backend">
-  <figcaption>one canonical name per writable property — shared literals prevent drift between repos</figcaption>
+  <figcaption>one canonical name per writable property - shared literals prevent drift between repos</figcaption>
 </figure>
 
 ## Consuming
@@ -67,16 +67,16 @@ if !overrides.is_empty() {
 - `from_env` collects every present variable in `PresentationProperty::ALL`
   order; absent variables stay absent, so the app's own defaults survive.
 - `apply` parses each raw value into the setter's variant (`parse_env`) and
-  drops unparsable input with a `warn!` — a mistyped `top=far` margin never
+  drops unparsable input with a `warn!` - a mistyped `top=far` margin never
   reaches the backend.
 - `Anchors`/`Margins` accept the `;`-separated wire spellings; an *empty*
-  `IO_SMEAROR_PRESENTATION_ANCHORS` is meaningful — it clears the set and
+  `IO_SMEAROR_PRESENTATION_ANCHORS` is meaningful - it clears the set and
   leaves the surface free-floating.
 
 ## Producing
 
 On the producer side, `PresentationConfig::env_pairs()` renders the same
-variables from a typed config — see [the model crate](model.md):
+variables from a typed config - see [the model crate](model.md):
 
 ```rust
 use smearor_presentation_model::{DisplayMode, PresentationConfig};

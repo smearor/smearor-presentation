@@ -1,6 +1,6 @@
 # The PresentationBackend Trait
 
-`PresentationBackend` is the semantics behind `io.smearor.Presentation1` —
+`PresentationBackend` is the semantics behind `io.smearor.Presentation1` -
 which object holds the presentation state and which of the contract
 properties are honored. The D-Bus service is backend-agnostic: it serves any
 `Rc<dyn PresentationBackend>`, so game engines, panel adapters and test
@@ -24,7 +24,7 @@ graph TD
 
 Getters and setters come in symmetric pairs per writable contract property.
 **A default setter is a no-op and a default getter answers the property's
-default value** — together they mark the property unsupported:
+default value** - together they mark the property unsupported:
 
 ```rust
 pub trait PresentationBackend: Debug {
@@ -33,7 +33,7 @@ pub trait PresentationBackend: Debug {
     // … layer, exclusive_zone, anchors, margins,
     //   keyboard_interactivity, on_all_workspaces …
 
-    // read-only live state — no setters:
+    // read-only live state - no setters:
     fn is_layer(&self) -> bool { false }
     fn namespace(&self) -> String { String::new() }
 }
@@ -53,26 +53,26 @@ fn capabilities(&self) -> PresentationCapabilities {
 }
 ```
 
-- **Filtered introspection** — `interface_xml` rewrites the interface XML to
+- **Filtered introspection** - `interface_xml` rewrites the interface XML to
   declare only the honored properties (plus the always-declared live state
   and meta properties).
-- **`SupportedProperties`** — the meta-property reports the declared names.
-- **Caps-checked writes** — `Properties.Set`/`SetX` on an undeclared property
+- **`SupportedProperties`** - the meta-property reports the declared names.
+- **Caps-checked writes** - `Properties.Set`/`SetX` on an undeclared property
   is rejected with `InvalidArgs` before the setter runs.
 
-`IsLayer`/`Namespace` are always declared — they are live state, not
+`IsLayer`/`Namespace` are always declared - they are live state, not
 capability bits.
 
 ## Value domains
 
 `supported_modes()` / `supported_layers()` declare the *value domains* the
-`Mode`/`Layer` setters accept — reported by `SupportedModes`/`SupportedLayers`
+`Mode`/`Layer` setters accept - reported by `SupportedModes`/`SupportedLayers`
 and enforced by `set`: a `Mode` outside `supported_modes` is rejected even
 when `MODE` itself is declared. Defaults cover every `DisplayMode` and
-`SmearorLayer` — the `SmearorPresentation` path, where any pick applies at
+`SmearorLayer` - the `SmearorPresentation` path, where any pick applies at
 latest at the next launch.
 
-## watch — GObject-free change reporting
+## watch - GObject-free change reporting
 
 `watch` is the change source the service needs *instead* of GObject `notify`:
 
@@ -88,5 +88,5 @@ never reports spontaneous changes. The notify rule: a backend whose
 property's own name.
 
 `SmearorPresentation`'s implementation arms `connect_notify_local` over all
-pspecs and returns a guard that disconnects on drop — declaring
+pspecs and returns a guard that disconnects on drop - declaring
 `PresentationCapabilities::ALL`.
