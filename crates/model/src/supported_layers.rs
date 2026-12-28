@@ -66,8 +66,9 @@ impl TryFrom<&zbus::OwnedVariant> for SupportedLayers {
 
     /// Decodes the `as` wire form; unknown names are dropped.
     fn try_from(value: &zbus::OwnedVariant) -> Result<Self, Self::Error> {
-        let names = <Vec<String> as TryFrom<&zbus::OwnedVariant>>::try_from(value)?;
-        Ok(Self::from(names.iter().filter_map(|name| SmearorLayer::from_str(name).ok()).collect()))
+        use smearor_commons_dbus::VariantExt;
+        let names = value.strings().ok_or(zbus::Error::IncorrectType)?;
+        Ok(Self::from(names.iter().filter_map(|name| SmearorLayer::from_str(name).ok()).collect::<Vec<_>>()))
     }
 }
 
