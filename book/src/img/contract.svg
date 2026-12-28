@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 380" font-family="'Source Code Pro',ui-monospace,monospace">
+  <rect width="660" height="380" rx="14" fill="#0a0e16" stroke="#1c2433"/>
+
+  <text x="330" y="36" fill="#8b98ad" font-size="11" letter-spacing="2" text-anchor="middle">IO.SMEAROR.PRESENTATION1 AT /IO/SMEAROR/PRESENTATION — 12 PROPERTIES</text>
+
+  <!-- writable group -->
+  <rect x="30" y="55" width="600" height="195" rx="10" fill="#10151f" stroke="#00a1e4"/>
+  <text x="48" y="78" fill="#00a1e4" font-size="10.5" letter-spacing="1.5">DESIRED STATE — readwrite · Get*/Set* · one env var each</text>
+
+  <!-- column 1 -->
+  <g font-size="10.5">
+    <text x="50" y="106" fill="#e8ecf4">Mode</text>
+    <text x="185" y="106" fill="#5a6577">s</text>
+    <text x="50" y="121" fill="#5a6577" font-size="8.5">IO_SMEAROR_PRESENTATION_<tspan fill="#00a1e4">MODE</tspan></text>
+
+    <text x="50" y="145" fill="#e8ecf4">Layer</text>
+    <text x="185" y="145" fill="#5a6577">s</text>
+    <text x="50" y="160" fill="#5a6577" font-size="8.5">IO_SMEAROR_PRESENTATION_<tspan fill="#00a1e4">LAYER</tspan></text>
+
+    <text x="50" y="184" fill="#e8ecf4">ExclusiveZone</text>
+    <text x="185" y="184" fill="#5a6577">i</text>
+    <text x="50" y="199" fill="#5a6577" font-size="8.5">IO_SMEAROR_PRESENTATION_<tspan fill="#00a1e4">EXCLUSIVE_ZONE</tspan></text>
+
+    <text x="50" y="223" fill="#e8ecf4">Anchors</text>
+    <text x="185" y="223" fill="#5a6577">as</text>
+    <text x="50" y="238" fill="#5a6577" font-size="8.5">IO_SMEAROR_PRESENTATION_<tspan fill="#00a1e4">ANCHORS</tspan></text>
+  </g>
+
+  <!-- column 2 -->
+  <g font-size="10.5">
+    <text x="345" y="106" fill="#e8ecf4">Margins</text>
+    <text x="530" y="106" fill="#5a6577">a{si}</text>
+    <text x="345" y="121" fill="#5a6577" font-size="8.5">IO_SMEAROR_PRESENTATION_<tspan fill="#00a1e4">MARGINS</tspan></text>
+
+    <text x="345" y="145" fill="#e8ecf4">KeyboardInteractivity</text>
+    <text x="530" y="145" fill="#5a6577">s</text>
+    <text x="345" y="160" fill="#5a6577" font-size="8.5">IO_SMEAROR_PRESENTATION_<tspan fill="#00a1e4">KEYBOARD_INTERACTIVITY</tspan></text>
+
+    <text x="345" y="184" fill="#e8ecf4">OnAllWorkspaces</text>
+    <text x="530" y="184" fill="#5a6577">b</text>
+    <text x="345" y="199" fill="#5a6577" font-size="8.5">IO_SMEAROR_PRESENTATION_<tspan fill="#00a1e4">ON_ALL_WORKSPACES</tspan></text>
+  </g>
+
+  <!-- live state group -->
+  <rect x="30" y="265" width="290" height="80" rx="10" fill="#10151f" stroke="#04e762"/>
+  <text x="48" y="288" fill="#04e762" font-size="10.5" letter-spacing="1.5">LIVE STATE — read · Get* only</text>
+  <g font-size="10.5">
+    <text x="50" y="312" fill="#e8ecf4">IsLayer</text>
+    <text x="150" y="312" fill="#5a6577">b</text>
+    <text x="50" y="332" fill="#e8ecf4">Namespace</text>
+    <text x="150" y="332" fill="#5a6577">s</text>
+  </g>
+
+  <!-- meta group -->
+  <rect x="340" y="265" width="290" height="80" rx="10" fill="#10151f" stroke="#f5b700"/>
+  <text x="358" y="288" fill="#f5b700" font-size="10.5" letter-spacing="1.5">META — read · Get* only</text>
+  <g font-size="10.5">
+    <text x="360" y="306" fill="#e8ecf4">SupportedProperties</text>
+    <text x="525" y="306" fill="#5a6577">as</text>
+    <text x="360" y="323" fill="#e8ecf4">SupportedModes</text>
+    <text x="525" y="323" fill="#5a6577">as</text>
+    <text x="360" y="340" fill="#e8ecf4">SupportedLayers</text>
+    <text x="525" y="340" fill="#5a6577">as</text>
+  </g>
+
+  <text x="330" y="370" fill="#8b98ad" font-size="10.5" text-anchor="middle">writes apply where the surface kind allows — the kind itself never switches at runtime</text>
+</svg>
