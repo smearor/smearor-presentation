@@ -799,7 +799,7 @@ checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
 [[package]]
 name = "smearor-commons-contract"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#ef982ed322df14578621ca036c275c5570a75cfc"
+source = "git+https://github.com/smearor/smearor-commons.git#9ea09d80ab837dc261a3abc80da865e41c3cf00c"
 dependencies = [
  "glib",
  "thiserror",
@@ -809,7 +809,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-daemon"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#ef982ed322df14578621ca036c275c5570a75cfc"
+source = "git+https://github.com/smearor/smearor-commons.git#9ea09d80ab837dc261a3abc80da865e41c3cf00c"
 dependencies = [
  "gio",
  "glib",
@@ -823,7 +823,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-dbus"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#ef982ed322df14578621ca036c275c5570a75cfc"
+source = "git+https://github.com/smearor/smearor-commons.git#9ea09d80ab837dc261a3abc80da865e41c3cf00c"
 dependencies = [
  "serde",
  "serde_json",
@@ -836,7 +836,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-geometry"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#ef982ed322df14578621ca036c275c5570a75cfc"
+source = "git+https://github.com/smearor/smearor-commons.git#9ea09d80ab837dc261a3abc80da865e41c3cf00c"
 dependencies = [
  "schemars",
  "serde",
@@ -846,7 +846,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-layer"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#ef982ed322df14578621ca036c275c5570a75cfc"
+source = "git+https://github.com/smearor/smearor-commons.git#9ea09d80ab837dc261a3abc80da865e41c3cf00c"
 dependencies = [
  "gtk4-layer-shell",
  "schemars",
@@ -859,7 +859,7 @@ dependencies = [
 [[package]]
 name = "smearor-commons-xdg"
 version = "0.1.0"
-source = "git+https://github.com/smearor/smearor-commons.git#ef982ed322df14578621ca036c275c5570a75cfc"
+source = "git+https://github.com/smearor/smearor-commons.git#9ea09d80ab837dc261a3abc80da865e41c3cf00c"
 dependencies = [
  "serde",
 ]
@@ -953,22 +953,23 @@ dependencies = [
 
 [[package]]
 name = "thiserror"
-version = "2.0.26"
+version = "2.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eed097e7ea265c0cc610729d5a2542355ca5767d9611d32047dd348bb81eb622"
+checksum = "ea02127266918ef4da7ab8c4599b7fbd21e7bc6627fc2454b9834b3a17cfb7c6"
 dependencies = [
  "thiserror-impl",
 ]
 
 [[package]]
 name = "thiserror-impl"
-version = "2.0.26"
+version = "2.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9123361536d497a5b4cf8fec9ff0206aeeb0279cf109811f238a64a956fa8e16"
+checksum = "8affb847cf9e2042115052c2c7103652ebffd3a83225849e2434b0266e7a0e1f"
 dependencies = [
  "proc-macro2",
  "quote",
  "syn",
+ "unicode-ident",
 ]
 
 [[package]]
