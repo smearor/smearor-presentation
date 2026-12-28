@@ -7,7 +7,10 @@ use smearor_commons_contract::DBusProperty;
 use smearor_commons_contract::DBusPropertyName;
 #[cfg(feature = "zbus")]
 use smearor_commons_contract::DBusVariantProperty;
+use smearor_commons_layer::Anchors;
 use smearor_commons_layer::DisplayMode;
+use smearor_commons_layer::KeyboardInteractivity;
+use smearor_commons_layer::Margins;
 use smearor_commons_layer::SmearorLayer;
 use std::fmt::Display;
 use std::fmt::Formatter;
@@ -38,6 +41,15 @@ pub enum PresentationProperty {
     IsLayer(bool),
     /// `Namespace` (s) - read-only: the layer-shell namespace.
     Namespace(String),
+    /// `Anchors` (as) - the edges the layer surface docks to; the
+    /// empty set leaves the surface free-floating.
+    Anchors(Anchors),
+    /// `Margins` (a{si}) - per-edge pixel offsets.
+    Margins(Margins),
+    /// `KeyboardInteractivity` (s) - the layer-shell keyboard mode.
+    KeyboardInteractivity(KeyboardInteractivity),
+    /// `OnAllWorkspaces` (b) - the desired all-workspaces pick.
+    OnAllWorkspaces(bool),
 }
 
 impl DBusProperty for PresentationProperty {
@@ -51,6 +63,10 @@ impl DBusProperty for PresentationProperty {
             Self::ExclusiveZone(_) => property::EXCLUSIVE_ZONE,
             Self::IsLayer(_) => property::IS_LAYER,
             Self::Namespace(_) => property::NAMESPACE,
+            Self::Anchors(_) => property::ANCHORS,
+            Self::Margins(_) => property::MARGINS,
+            Self::KeyboardInteractivity(_) => property::KEYBOARD_INTERACTIVITY,
+            Self::OnAllWorkspaces(_) => property::ON_ALL_WORKSPACES,
         }
     }
 
@@ -71,6 +87,12 @@ impl DBusProperty for PresentationProperty {
                 .map_err(|_| invalid(property::EXCLUSIVE_ZONE)),
             property::IS_LAYER => parse_flag(value).map(Self::IsLayer).ok_or_else(|| invalid(property::IS_LAYER)),
             property::NAMESPACE => Ok(Self::Namespace(value.to_string())),
+            property::ANCHORS => Anchors::from_str(value).map(Self::Anchors).map_err(|_| invalid(property::ANCHORS)),
+            property::MARGINS => Margins::from_str(value).map(Self::Margins).map_err(|_| invalid(property::MARGINS)),
+            property::KEYBOARD_INTERACTIVITY => KeyboardInteractivity::from_str(value)
+                .map(Self::KeyboardInteractivity)
+                .map_err(|_| invalid(property::KEYBOARD_INTERACTIVITY)),
+            property::ON_ALL_WORKSPACES => parse_flag(value).map(Self::OnAllWorkspaces).ok_or_else(|| invalid(property::ON_ALL_WORKSPACES)),
             _ => Err(InvalidPresentationProperty::UnknownName(property_name.as_str().to_string())),
         }
     }
@@ -81,7 +103,13 @@ impl PresentationProperty {
     /// describe the live surface and are read-only.
     pub fn is_writable(&self) -> bool {
         match self {
-            Self::Mode(_) | Self::Layer(_) | Self::ExclusiveZone(_) => true,
+            Self::Mode(_)
+            | Self::Layer(_)
+            | Self::ExclusiveZone(_)
+            | Self::Anchors(_)
+            | Self::Margins(_)
+            | Self::KeyboardInteractivity(_)
+            | Self::OnAllWorkspaces(_) => true,
             Self::IsLayer(_) | Self::Namespace(_) => false,
         }
     }
@@ -97,6 +125,10 @@ impl Display for PresentationProperty {
             Self::ExclusiveZone(zone) => zone.fmt(f),
             Self::IsLayer(is_layer) => is_layer.fmt(f),
             Self::Namespace(namespace) => namespace.fmt(f),
+            Self::Anchors(anchors) => anchors.fmt(f),
+            Self::Margins(margins) => margins.fmt(f),
+            Self::KeyboardInteractivity(mode) => mode.fmt(f),
+            Self::OnAllWorkspaces(on_all_workspaces) => on_all_workspaces.fmt(f),
         }
     }
 }
@@ -115,6 +147,10 @@ impl DBusVariantProperty for PresentationProperty {
             property::EXCLUSIVE_ZONE => Self::ExclusiveZone(ExclusiveZone::try_from(value).ok()?),
             property::IS_LAYER => Self::IsLayer(value.flag()?),
             property::NAMESPACE => Self::Namespace(value.text()?),
+            property::ANCHORS => Self::Anchors(Anchors::try_from(value).ok()?),
+            property::MARGINS => Self::Margins(Margins::try_from(value).ok()?),
+            property::KEYBOARD_INTERACTIVITY => Self::KeyboardInteractivity(value.parsed()?),
+            property::ON_ALL_WORKSPACES => Self::OnAllWorkspaces(value.flag()?),
             _ => return None,
         })
     }

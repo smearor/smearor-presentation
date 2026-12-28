@@ -32,7 +32,13 @@ impl PresentationReport {
         match property {
             PresentationProperty::IsLayer(is_layer) => self.is_layer = Some(is_layer),
             PresentationProperty::Namespace(namespace) => self.namespace = Some(namespace),
-            PresentationProperty::Mode(_) | PresentationProperty::Layer(_) | PresentationProperty::ExclusiveZone(_) => {}
+            PresentationProperty::Mode(_)
+            | PresentationProperty::Layer(_)
+            | PresentationProperty::ExclusiveZone(_)
+            | PresentationProperty::Anchors(_)
+            | PresentationProperty::Margins(_)
+            | PresentationProperty::KeyboardInteractivity(_)
+            | PresentationProperty::OnAllWorkspaces(_) => {}
         }
     }
 }

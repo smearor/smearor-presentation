@@ -3,7 +3,10 @@ use crate::PresentationProperty;
 use crate::env;
 use serde::Deserialize;
 use serde::Serialize;
+use smearor_commons_layer::Anchors;
 use smearor_commons_layer::DisplayMode;
+use smearor_commons_layer::KeyboardInteractivity;
+use smearor_commons_layer::Margins;
 use smearor_commons_layer::SmearorLayer;
 
 /// Spawn-time surface presentation injected through
@@ -11,11 +14,12 @@ use smearor_commons_layer::SmearorLayer;
 /// desired-state seed for the `io.smearor.Presentation1` contract
 /// (smearor-presentation).
 ///
-/// `mode`/`layer`/`exclusive_zone` are the writable contract
-/// properties and become env pairs; the read-only `IsLayer`/
-/// `Namespace` live state belongs to [`PresentationReport`] instead.
-/// `None` leaves the matching variable absent, so the child keeps its
-/// own default.
+/// The writable contract properties - `mode`/`layer`/`exclusive_zone`
+/// plus the layer-shell surface geometry `anchors`/`margins`/
+/// `keyboard_interactivity`/`on_all_workspaces` - become env pairs;
+/// the read-only `IsLayer`/`Namespace` live state belongs to
+/// [`PresentationReport`] instead. `None` leaves the matching
+/// variable absent, so the child keeps its own default.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 #[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
@@ -32,6 +36,21 @@ pub struct PresentationConfig {
     /// [`crate::property::EXCLUSIVE_ZONE_AUTO`] asks for the automatic
     /// zone.
     pub exclusive_zone: Option<ExclusiveZone>,
+
+    /// `Anchors` - the edges the layer surface docks to; the empty
+    /// set leaves it free-floating.
+    pub anchors: Option<Anchors>,
+
+    /// `Margins` - per-edge pixel offsets; absent edges keep `0`.
+    pub margins: Option<Margins>,
+
+    /// `KeyboardInteractivity` - whether and how the layer surface
+    /// takes keyboard focus.
+    pub keyboard_interactivity: Option<KeyboardInteractivity>,
+
+    /// `OnAllWorkspaces` - the desired all-workspaces pick; inherent
+    /// on layer surfaces, desired-only on toplevels.
+    pub on_all_workspaces: Option<bool>,
 }
 
 impl PresentationConfig {
@@ -48,6 +67,18 @@ impl PresentationConfig {
         if let Some(zone) = self.exclusive_zone {
             pairs.push((env::IO_SMEAROR_PRESENTATION_EXCLUSIVE_ZONE, zone.to_string()));
         }
+        if let Some(anchors) = &self.anchors {
+            pairs.push((env::IO_SMEAROR_PRESENTATION_ANCHORS, anchors.to_string()));
+        }
+        if let Some(margins) = &self.margins {
+            pairs.push((env::IO_SMEAROR_PRESENTATION_MARGINS, margins.to_string()));
+        }
+        if let Some(mode) = self.keyboard_interactivity {
+            pairs.push((env::IO_SMEAROR_PRESENTATION_KEYBOARD_INTERACTIVITY, mode.to_string()));
+        }
+        if let Some(on_all_workspaces) = self.on_all_workspaces {
+            pairs.push((env::IO_SMEAROR_PRESENTATION_ON_ALL_WORKSPACES, on_all_workspaces.to_string()));
+        }
         pairs
     }
 
@@ -60,6 +91,10 @@ impl PresentationConfig {
             PresentationProperty::Mode(mode) => self.mode = Some(mode),
             PresentationProperty::Layer(layer) => self.layer = Some(layer),
             PresentationProperty::ExclusiveZone(zone) => self.exclusive_zone = Some(zone),
+            PresentationProperty::Anchors(anchors) => self.anchors = Some(anchors),
+            PresentationProperty::Margins(margins) => self.margins = Some(margins),
+            PresentationProperty::KeyboardInteractivity(mode) => self.keyboard_interactivity = Some(mode),
+            PresentationProperty::OnAllWorkspaces(on_all_workspaces) => self.on_all_workspaces = Some(on_all_workspaces),
             PresentationProperty::IsLayer(_) | PresentationProperty::Namespace(_) => {}
         }
     }
@@ -83,6 +118,7 @@ mod tests {
             mode: Some(DisplayMode::Layer),
             layer: Some(SmearorLayer::Top),
             exclusive_zone: Some(ExclusiveZone::Pixels(Pixels::new(24))),
+            ..Default::default()
         };
         assert_eq!(
             config.env_pairs(),

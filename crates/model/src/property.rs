@@ -32,6 +32,26 @@ pub const IS_LAYER: DBusPropertyName<'static> = DBusPropertyName::new("IsLayer")
 /// created with; empty on toplevel surfaces.
 pub const NAMESPACE: DBusPropertyName<'static> = DBusPropertyName::new("Namespace");
 
+/// `Anchors` (as, readwrite) - the edges the layer surface docks to:
+/// a subset of [`smearor_commons_layer::AnchorEdge::ALL`]; the empty
+/// set leaves the surface free-floating.
+pub const ANCHORS: DBusPropertyName<'static> = DBusPropertyName::new("Anchors");
+
+/// `Margins` (a{si}, readwrite) - per-edge pixel offsets keyed by
+/// [`smearor_commons_layer::AnchorEdge`] wire name; edges absent from
+/// the map keep a `0` margin.
+pub const MARGINS: DBusPropertyName<'static> = DBusPropertyName::new("Margins");
+
+/// `KeyboardInteractivity` (s, readwrite) - the desired
+/// [`smearor_commons_layer::KeyboardInteractivity`] wire name:
+/// `none`, `exclusive` or `on-demand`.
+pub const KEYBOARD_INTERACTIVITY: DBusPropertyName<'static> = DBusPropertyName::new("KeyboardInteractivity");
+
+/// `OnAllWorkspaces` (b, readwrite) - the desired all-workspaces
+/// pick: inherent on layer surfaces (the protocol binds surfaces to
+/// outputs, not workspaces), a desired-pick mirror on toplevels.
+pub const ON_ALL_WORKSPACES: DBusPropertyName<'static> = DBusPropertyName::new("OnAllWorkspaces");
+
 /// `ExclusiveZone` sentinel asking for the compositor's automatic
 /// exclusive zone (the window-size reservation layer-shell enables
 /// with `auto_exclusive_zone_enable`).
