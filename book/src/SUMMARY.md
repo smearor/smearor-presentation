@@ -10,3 +10,6 @@
 - [Environment Overrides](environment.md)
 - [Layer-Shell Properties](layer_shell.md)
 - [Examples](examples.md)
+- [License](license.md)
+- [Code of Conduct](code-of-conduct.md)
+- [Security](security.md)
