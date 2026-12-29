@@ -96,17 +96,6 @@ impl WindowPresentationBackend {
         self
     }
 
-    /// Diffs the windowed mode once per frame tick - a fullscreen
-    /// toggle by the compositor or a contract write both report.
-    /// Layer mode skips the diff: its properties change only
-    /// through the backend's own setters, which fire directly.
-    pub fn poll(&self) {
-        if self.is_layer {
-            return;
-        }
-        self.fire_if(self.mode() != self.last_mode.replace(self.mode()), property_name::MODE);
-    }
-
     /// Fires `name` at the armed callback when `changed`.
     fn fire_if(&self, changed: bool, name: PspecName<'static>) {
         if changed {
@@ -296,5 +285,16 @@ impl PresentationBackend for WindowPresentationBackend {
         let cell = self.watch.clone();
         *cell.borrow_mut() = Some(callback);
         Some(Box::new(move || *cell.borrow_mut() = None))
+    }
+
+    /// Diffs the windowed mode once per frame tick - a fullscreen
+    /// toggle by the compositor or a contract write both report.
+    /// Layer mode skips the diff: its properties change only
+    /// through the backend's own setters, which fire directly.
+    fn poll(&self) {
+        if self.is_layer {
+            return;
+        }
+        self.fire_if(self.mode() != self.last_mode.replace(self.mode()), property_name::MODE);
     }
 }
