@@ -90,3 +90,55 @@ property's own name.
 `SmearorPresentation`'s implementation arms `connect_notify_local` over all
 pspecs and returns a guard that disconnects on drop - declaring
 `PresentationCapabilities::ALL`.
+
+## WindowPresentationBackend - a ready-made window backend
+
+`WindowPresentationBackend` is a `PresentationBackend` over an
+`ApplicationWindow` for engine-driven apps whose presentation state lives
+outside the `SmearorPresentation` control:
+
+- **Launch-dependent caps** - a layer-shell surface serves `LAYER |
+  EXCLUSIVE_ZONE | ANCHORS | MARGINS | KEYBOARD_INTERACTIVITY`
+  (`init_layer_shell` is one-way, so `Mode` cannot leave `layer` and
+  stays filtered); a regular window serves `MODE` (windowed <->
+  fullscreen). `IsLayer`/`Namespace` report the live surface either way.
+- **`LayerConfig` mirror** - layer-shell writes apply to the window and a
+  stored `LayerConfig` mirror seeded from the launch config;
+  `Anchors`/`Margins`/`KeyboardInteractivity` exist only there.
+- **`poll()`** - the windowed mode has no signal, so the app's frame tick
+  calls `poll` once per frame and the armed `watch` fires on a moved
+  `is_fullscreen` - a compositor-side toggle and a contract write surface
+  through the same diff. Layer setters fire `watch` directly.
+
+```rust
+let backend = Rc::new(WindowPresentationBackend::new(&window, &layer_config, is_layer));
+PresentationEnvironmentOverrides::from_env().apply(&*backend);
+let service = PresentationService::register_backend(connection, backend.clone());
+```
+
+### with_card_mirror - folding writes into the app's own picks
+
+`Layer`, `ExclusiveZone` and `Mode` are the properties an app's own
+controls card typically also exposes. The optional mirror receives each
+applied write as a `CardWrite`, so the app can fold it into its own pick
+cells and persist it - a `Properties.Set` lands in the settings exactly
+like an in-app pick:
+
+```rust
+let backend = Rc::new(
+    WindowPresentationBackend::new(&window, &layer_config, is_layer)
+        .with_card_mirror(Rc::new(move |write| {
+            match write {
+                CardWrite::Layer(layer) => display.layer.set(layer),
+                CardWrite::ExclusiveZone(zone) => display.exclusive.set(zone.as_i32() == 0),
+                CardWrite::Mode(mode) => display.mode.set(mode),
+            }
+            persist();
+        })),
+);
+```
+
+`set_mode` early-returns on an unchanged write - without the guard the
+mirrored persist would rewrite the settings on every forwarded echo.
+`Anchors`/`Margins`/`KeyboardInteractivity` report no `CardWrite`: they
+exist only in the `LayerConfig` mirror and were never persisted state.
