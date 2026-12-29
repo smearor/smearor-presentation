@@ -9,9 +9,13 @@
 //! every change.
 
 mod backend;
+mod card_write;
 mod presentation;
+mod window_presentation_backend;
 
 pub use backend::PresentationBackend;
 pub use backend::WatchCallback;
+pub use card_write::CardWrite;
 pub use presentation::SmearorPresentation;
 pub use presentation::property_name;
+pub use window_presentation_backend::WindowPresentationBackend;
