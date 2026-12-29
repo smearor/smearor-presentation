@@ -85,4 +85,15 @@ mod tests {
         assert_eq!(parsed, layers);
         assert_eq!(SupportedLayers::from_str("bogus;").unwrap(), SupportedLayers::default());
     }
+
+    /// The `as` wire form decodes through `TryFrom`, skipping names
+    /// outside the `SmearorLayer` vocabulary.
+    #[cfg(feature = "zbus")]
+    #[test]
+    fn try_from_decodes_the_as_wire_form() {
+        let variant = zbus::Variant::from(vec!["top", "bogus", "overlay"]);
+        let owned = zbus::OwnedVariant::try_from(variant).expect("owned variant");
+        let layers = SupportedLayers::try_from(&owned).expect("as decodes");
+        assert_eq!(layers.into_vec(), vec![SmearorLayer::Top, SmearorLayer::Overlay]);
+    }
 }

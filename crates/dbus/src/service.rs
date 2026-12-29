@@ -354,6 +354,45 @@ mod tests {
         assert_eq!(backend.layer(), SmearorLayer::Overlay);
     }
 
+    /// `GetAll`/`Get` on the `Supported*` meta-properties answers the
+    /// declared names and the backend's domain lists - the `as` triple
+    /// consumers' gating reads.
+    #[test]
+    fn supported_reports_read_back_the_declared_vocabulary() {
+        let backend = WindowedBackend {
+            mode: Cell::new(DisplayMode::Windowed),
+            layer: Cell::new(SmearorLayer::Top),
+        };
+        assert_eq!(
+            PresentationProperty::SupportedProperties.variant(&backend).get::<Vec<String>>(),
+            Some(vec![
+                "Mode".to_string(),
+                "Layer".to_string(),
+                "IsLayer".to_string(),
+                "Namespace".to_string(),
+                "SupportedProperties".to_string(),
+                "SupportedModes".to_string(),
+                "SupportedLayers".to_string(),
+            ])
+        );
+        assert_eq!(
+            PresentationProperty::SupportedModes.variant(&backend).get::<Vec<String>>(),
+            Some(vec!["windowed".to_string(), "fullscreen".to_string()])
+        );
+        assert_eq!(
+            PresentationProperty::SupportedLayers.variant(&backend).get::<Vec<String>>(),
+            Some(vec!["top".to_string(), "overlay".to_string()])
+        );
+        // All three stay read-only.
+        for property in [
+            PresentationProperty::SupportedProperties,
+            PresentationProperty::SupportedModes,
+            PresentationProperty::SupportedLayers,
+        ] {
+            assert!(!property.set(&backend, &vec!["windowed".to_string()].to_variant()));
+        }
+    }
+
     /// `watch`-driven `PropertiesChanged` on a real session bus; skipped
     /// when no bus is reachable (CI, sandboxes).
     #[test]

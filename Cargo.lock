@@ -904,6 +904,7 @@ dependencies = [
  "smearor-commons-dbus",
  "smearor-commons-geometry",
  "smearor-commons-layer",
+ "smearor-presentation-model",
  "thiserror",
  "zbus",
 ]

@@ -86,4 +86,15 @@ mod tests {
         assert_eq!(parsed, modes);
         assert_eq!(SupportedModes::from_str("bogus;").unwrap(), SupportedModes::default());
     }
+
+    /// The `as` wire form decodes through `TryFrom`, skipping names
+    /// outside the `DisplayMode` vocabulary.
+    #[cfg(feature = "zbus")]
+    #[test]
+    fn try_from_decodes_the_as_wire_form() {
+        let variant = zbus::Variant::from(vec!["fullscreen", "bogus", "layer"]);
+        let owned = zbus::OwnedVariant::try_from(variant).expect("owned variant");
+        let modes = SupportedModes::try_from(&owned).expect("as decodes");
+        assert_eq!(modes.into_vec(), vec![DisplayMode::Fullscreen, DisplayMode::Layer]);
+    }
 }
