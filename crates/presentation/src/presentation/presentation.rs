@@ -1,5 +1,8 @@
+use crate::CardWrite;
 use crate::presentation::imp::SmearorPresentationImpl;
+use crate::presentation::property_name;
 use glib::Object;
+use glib::SignalHandlerId;
 use glib::prelude::*;
 use glib::subclass::prelude::ObjectSubclassIsExt;
 use gtk4::Window;
@@ -10,6 +13,7 @@ use smearor_commons_geometry::Pixels;
 use smearor_commons_layer::AnchorEdge;
 use smearor_commons_layer::Anchors;
 use smearor_commons_layer::DisplayMode;
+use smearor_commons_layer::ExclusiveZone;
 use smearor_commons_layer::KeyboardInteractivity;
 use smearor_commons_layer::Margins;
 use smearor_commons_layer::SmearorLayer;
@@ -110,6 +114,31 @@ impl SmearorPresentation {
             }
         });
         self.imp().fullscreen_handler.replace(Some(handler));
+    }
+
+    /// Connects `callback` to the card-backed picks - `mode`,
+    /// `layer` and `exclusive-zone` - reporting each change as a
+    /// [`CardWrite`], the same event a `WindowPresentationBackend`'s
+    /// `card_mirror` receives. Live reports (`is-layer`,
+    /// `namespace`) and the other presentation properties do not
+    /// fire the callback.
+    ///
+    /// This is the widget path's pendant to `with_card_mirror`: a
+    /// `Properties.Set` on `io.smearor.Presentation1` and an in-app
+    /// pick share the `notify` emission, so the callback folds both
+    /// into the app's own pick cells and persists them together.
+    pub fn connect_card_write(&self, callback: impl Fn(CardWrite) + 'static) -> SignalHandlerId {
+        self.connect_notify_local(None, move |control, pspec| {
+            let write = match pspec.name() {
+                name if name == property_name::MODE.as_str() => CardWrite::Mode(control.display_mode()),
+                name if name == property_name::LAYER.as_str() => CardWrite::Layer(control.smearor_layer()),
+                name if name == property_name::EXCLUSIVE_ZONE.as_str() => {
+                    CardWrite::ExclusiveZone(ExclusiveZone::try_from(control.exclusive_zone()).unwrap_or(ExclusiveZone::DontCare))
+                }
+                _ => return,
+            };
+            callback(write);
+        })
     }
 
     /// The desired surface mode - what was last set, or the live
